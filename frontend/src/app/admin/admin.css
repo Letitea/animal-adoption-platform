@@ -5,7 +5,8 @@
 .admin-table th { background: #f7f0e6; font-weight: 700; }
 .admin-table tr.removed td { color: #9a8878; }
 .thumb { width: 56px; height: 56px; object-fit: cover; border-radius: 8px; background: #f7f0e6; }
-.actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.actions { white-space: nowrap; }
+.actions .btn + .btn { margin-left: 8px; }
 .btn-small { padding: 6px 12px; font-size: 0.85rem; }
 .btn-danger { background-color: #a62b2b; }
 .btn-danger:hover { background-color: #8a2222; }
