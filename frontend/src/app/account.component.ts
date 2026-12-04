@@ -1,10 +1,11 @@
 import { HttpClient } from '@angular/common/http';
 import { Component, OnInit, effect, inject, signal } from '@angular/core';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { ViewerService } from './viewer.service';
 
 @Component({
   selector: 'app-account',
+  imports: [RouterLink],
   templateUrl: './account.component.html',
   styleUrl: './account.component.css',
 })
@@ -39,8 +40,10 @@ export class AccountComponent implements OnInit {
   }
 
   private destination(role: 'member' | 'admin'): string {
-    if (role === 'admin') return '/admin';
     const returnUrl = this.route.snapshot.queryParamMap.get('returnUrl');
+    if (role === 'admin') {
+      return this.page === '/login' && returnUrl && /^\/admin(?:\/[a-z0-9-]+)*$/.test(returnUrl) ? returnUrl : '/admin';
+    }
     return this.page === '/login' && returnUrl && /^\/animals\/[1-9]\d*$/.test(returnUrl)
       ? returnUrl
       : '/home-settings';

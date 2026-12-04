@@ -24,6 +24,7 @@ const doudou: Animal = {
   photo_url: '/assets/animals/doudou.svg',
   monthly_cost: 2500,
   status: 'available',
+  personality: '親人、活潑',
   description: '個性溫和親人',
 };
 
@@ -85,11 +86,11 @@ describe('resolveAction', () => {
 });
 
 describe('toDetailFields', () => {
-  test('正好 10 個欄位、順序正確、不含 breed', () => {
+  test('正好 11 個欄位、順序正確、不含 breed', () => {
     const fields = toDetailFields(doudou);
     assert.deepEqual(
       fields.map((f) => f.label),
-      ['照片', '名字', '種類', '性別', '年齡', '體型', '是否結紮', '疫苗狀況', '個性描述', '每月預估花費']
+      ['照片', '名字', '種類', '性別', '年齡', '體型', '是否結紮', '疫苗狀況', '性格', '個性描述', '每月預估花費']
     );
     assert.ok(!fields.some((f) => f.value === '米克斯'));
   });
@@ -112,10 +113,11 @@ describe('toDetailFields', () => {
       age: '',
       neutered: null,
       vaccine_status: null,
+      personality: null,
       description: '   ',
     });
     const missing = fields.filter((f) => f.missing).map((f) => f.key);
-    assert.deepEqual(missing, ['photo', 'gender', 'age', 'neutered', 'vaccine', 'description']);
+    assert.deepEqual(missing, ['photo', 'gender', 'age', 'neutered', 'vaccine', 'personality', 'description']);
     for (const f of fields.filter((f) => f.missing)) {
       assert.equal(f.value, NOT_PROVIDED);
     }

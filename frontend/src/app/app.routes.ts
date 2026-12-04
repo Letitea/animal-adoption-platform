@@ -3,6 +3,10 @@ import { AnimalListComponent } from './animal-list/animal-list.component';
 import { AnimalDetailComponent } from './animal-detail/animal-detail.component';
 import { ComingSoonComponent } from './coming-soon.component';
 import { AccountComponent } from './account.component';
+import { adminGuard } from './admin/admin.guard';
+import { AdminAnimalsComponent } from './admin/admin-animals.component';
+import { AnimalFormComponent } from './admin/animal-form.component';
+import { AdminUsersComponent } from './admin/admin-users.component';
 
 export const routes: Routes = [
   { path: '', component: AnimalListComponent, title: '毛孩找家 | 動物領養平台' },
@@ -10,7 +14,11 @@ export const routes: Routes = [
   { path: 'login', component: AccountComponent, title: '登入 | 毛孩找家' },
   { path: 'register', component: AccountComponent, title: '註冊 | 毛孩找家' },
   { path: 'home-settings', component: AccountComponent, title: '居家環境設定 | 毛孩找家' },
-  { path: 'admin', component: AccountComponent, title: '管理員頁面 | 毛孩找家' },
+  { path: 'admin', component: AccountComponent, title: '管理員頁面 | 毛孩找家', canActivate: [adminGuard] },
+  { path: 'admin/animals', component: AdminAnimalsComponent, title: '動物管理 | 毛孩找家', canActivate: [adminGuard] },
+  { path: 'admin/animals/new', component: AnimalFormComponent, title: '新增動物 | 毛孩找家', canActivate: [adminGuard] },
+  { path: 'admin/animals/:id/edit', component: AnimalFormComponent, title: '編輯動物 | 毛孩找家', canActivate: [adminGuard] },
+  { path: 'admin/users', component: AdminUsersComponent, title: '管理員設定 | 毛孩找家', canActivate: [adminGuard] },
   { path: 'quiz', component: ComingSoonComponent },
   { path: 'animals/:id/apply', component: ComingSoonComponent },
   { path: '**', redirectTo: '' },
