@@ -106,4 +106,4 @@ function registerAuthRoutes(app, db) {
   }));
 }
 
-module.exports = { registerAuthRoutes };
+module.exports = { authRoute, currentUser, registerAuthRoutes };

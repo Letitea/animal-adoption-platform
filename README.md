@@ -182,13 +182,15 @@ animal-adoption-platform/
 
 ```sh
 docker compose up -d --wait db
-docker compose exec -T db sh -c 'psql -v ON_ERROR_STOP=1 -U $POSTGRES_USER -d $POSTGRES_DB -f /docker-entrypoint-initdb.d/01-users.sql -f /docker-entrypoint-initdb.d/02-auth.sql -f /docker-entrypoint-initdb.d/03-animals.sql'
+docker compose exec -T db sh -c 'psql -v ON_ERROR_STOP=1 -U $POSTGRES_USER -d $POSTGRES_DB -f /docker-entrypoint-initdb.d/01-users.sql -f /docker-entrypoint-initdb.d/02-auth.sql -f /docker-entrypoint-initdb.d/03-animals.sql -f /docker-entrypoint-initdb.d/04-home-settings.sql -f /docker-entrypoint-initdb.d/05-demo-animal-costs.sql'
 docker compose up -d --build
 ```
 
 ## 會員入口與管理員建置
 
 首頁提供 `/register` 和 `/login`。一般會員登入後會進入 `/home-settings`，管理員登入後會進入 `/admin`。
+
+推薦模組可用登入的會員工作階段呼叫 `GET /api/home-settings`。回傳 `null` 表示尚未設定，已設定則回傳 `housingType`（`studio`、`apartment` 或 `townhouse`）、`areaPing`、`hasBalconyOrYard`、`monthlyBudget` 和 `hasActivitySpace`（未填時為 `null`）。`PUT /api/home-settings` 使用相同欄位儲存本人設定。管理員可由管理頁輸入會員 Email 查閱設定。
 
 由組內操作人員在可信任的終端預建管理員。以下 PowerShell 命令會隱藏密碼輸入，並透過標準輸入傳給容器。
 

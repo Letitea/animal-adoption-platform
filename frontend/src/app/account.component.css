@@ -34,6 +34,8 @@
   margin: 8px 0 0;
 }
 
+.lookup-button { margin-top: 12px; }
+
 .refresh-btn {
   background-color: #2c241e;
   color: #ffffff;

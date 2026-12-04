@@ -1,10 +1,13 @@
 import { HttpClient } from '@angular/common/http';
+import { DecimalPipe } from '@angular/common';
 import { Component, OnInit, effect, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ViewerService } from './viewer.service';
+import { HomeSettings, housingLabels } from './home-settings.logic';
 
 @Component({
   selector: 'app-account',
+  imports: [DecimalPipe],
   templateUrl: './account.component.html',
   styleUrl: './account.component.css',
 })
@@ -20,6 +23,10 @@ export class AccountComponent implements OnInit {
   readonly userMessage = signal('');
   readonly adminMembers = signal<number | null>(null);
   readonly pageMessage = signal('');
+  readonly memberSettings = signal<HomeSettings | null>(null);
+  readonly memberLookupMessage = signal('');
+  readonly lookingUpMember = signal(false);
+  readonly housingLabels = housingLabels;
 
   constructor() {
     effect(() => {
@@ -41,9 +48,30 @@ export class AccountComponent implements OnInit {
   private destination(role: 'member' | 'admin'): string {
     if (role === 'admin') return '/admin';
     const returnUrl = this.route.snapshot.queryParamMap.get('returnUrl');
-    return this.page === '/login' && returnUrl && /^\/animals\/[1-9]\d*$/.test(returnUrl)
+    return this.page === '/login' && returnUrl &&
+      (returnUrl === '/recommendations' || /^\/animals\/[1-9]\d*$/.test(returnUrl))
       ? returnUrl
       : '/home-settings';
+  }
+
+  lookupMemberSettings(event: Event, email: string): void {
+    event.preventDefault();
+    if (this.lookingUpMember()) return;
+    this.memberSettings.set(null);
+    this.memberLookupMessage.set('正在查詢…');
+    this.lookingUpMember.set(true);
+    this.http.get<HomeSettings | null>('/api/admin/home-settings', { params: { email } }).subscribe({
+      next: (settings) => {
+        this.memberSettings.set(settings);
+        this.memberLookupMessage.set(settings ? '' : '這位會員還沒有居家設定。');
+        this.lookingUpMember.set(false);
+      },
+      error: ({ status }) => {
+        this.memberLookupMessage.set(status === 404 ? '找不到這位會員。' :
+          status === 401 || status === 403 ? '沒有權限' : '查詢失敗，請稍後再試。');
+        this.lookingUpMember.set(false);
+      },
+    });
   }
 
   submitAccount(event: Event, emailInput: HTMLInputElement, passwordInput: HTMLInputElement): void {
