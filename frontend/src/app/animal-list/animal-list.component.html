@@ -23,31 +23,6 @@
   } @else if (animals().length === 0) {
     <div class="state-box">目前沒有毛孩資料。</div>
   } @else {
-    <div class="animals-grid">
-      @for (animal of animals(); track animal.id) {
-        <a class="animal-card" [routerLink]="['/animals', animal.id]">
-          <img
-            class="card-photo"
-            [src]="photoOf(animal)"
-            [alt]="animal.name + ' 的照片'"
-            loading="lazy"
-            (error)="useDefaultPhoto($event)"
-          />
-          <div class="card-body">
-            <div class="card-title">
-              <h3>{{ animal.name }}</h3>
-              @if (animal.status === 'adopted') {
-                <span class="status-badge adopted">已找到家</span>
-              } @else {
-                <span class="status-badge">開放領養</span>
-              }
-            </div>
-            <p class="animal-meta">
-              {{ animal.species }} · {{ displayValue(animal.age) }}
-            </p>
-          </div>
-        </a>
-      }
-    </div>
+    <app-animal-grid [animals]="animals()" />
   }
 </section>

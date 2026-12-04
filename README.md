@@ -95,7 +95,7 @@ docker compose up --build
    | `GET /api/health` | 健康檢查（含資料庫連線狀態） |
    | `GET /api/animals` | 動物清單 `{ count, data }`，不含已下架（`removed`）的動物 |
    | `GET /api/animals/:id` | 單隻動物 `{ data }`；編號不是正整數、不存在或已下架都回 `404 { "error": "ANIMAL_NOT_FOUND" }` |
-   | `GET /api/recommendations` | 依登入會員儲存的每月預算推薦待領養動物 |
+   | `GET /api/recommendations` | 依登入會員的住宅、坪數與每月預算推薦待領養動物；套房或 10 坪以下不推薦大型犬 |
 
 4. **後台 API**（需管理員登入；訪客 `401`、一般會員 `403 沒有權限`）：
 
