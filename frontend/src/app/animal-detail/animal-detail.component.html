@@ -1,0 +1,64 @@
+<a class="back-link" routerLink="/">← 回毛孩清單</a>
+
+@switch (state().kind) {
+  @case ('loading') {
+    <div class="state-box">正在載入毛孩資料...</div>
+  }
+  @case ('notFound') {
+    <div class="state-box">
+      <p>找不到這隻動物</p>
+      <a routerLink="/">回毛孩清單</a>
+    </div>
+  }
+  @case ('error') {
+    <div class="state-box state-error">
+      <p>暫時無法載入毛孩資料，請稍後再試。</p>
+      <button type="button" class="btn" (click)="retry()">重試</button>
+    </div>
+  }
+  @case ('loaded') {
+    <article class="detail">
+      <figure class="photo">
+        <img [src]="photoSrc()" [alt]="name().value + ' 的照片'" (error)="onPhotoError()" />
+        @if (photo().missing) {
+          <figcaption>{{ photo().label }}：{{ photo().value }}</figcaption>
+        }
+      </figure>
+
+      <div class="info">
+        <div class="title">
+          <h1>{{ name().value }}</h1>
+          @if (animal()?.status === 'adopted') {
+            <span class="status-badge adopted">已找到家</span>
+          } @else {
+            <span class="status-badge">開放領養</span>
+          }
+        </div>
+
+        <dl class="fields">
+          @for (field of infoFields(); track field.key) {
+            <div class="field" [class.wide]="field.key === 'description'">
+              <dt>{{ field.label }}</dt>
+              <dd [class.missing]="field.missing">{{ field.value }}</dd>
+            </div>
+          }
+        </dl>
+
+        <!-- 已被領養（adopted）不顯示任何申請入口，只有標題旁的「已找到家」 -->
+        <div class="action">
+          @switch (action()?.kind) {
+            @case ('login') {
+              <button type="button" class="btn btn-primary" (click)="goToLogin()">登入後申請</button>
+            }
+            @case ('quiz') {
+              <a class="quiz-link" routerLink="/quiz">先完成衛教測驗</a>
+            }
+            @case ('apply') {
+              <button type="button" class="btn btn-primary" (click)="goToApply()">申請領養</button>
+            }
+          }
+        </div>
+      </div>
+    </article>
+  }
+}
