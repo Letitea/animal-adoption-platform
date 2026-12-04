@@ -198,7 +198,7 @@ animal-adoption-platform/
 
 ```sh
 docker compose up -d --wait db
-docker compose exec -T db sh -c 'psql -v ON_ERROR_STOP=1 -U $POSTGRES_USER -d $POSTGRES_DB -f /docker-entrypoint-initdb.d/01-users.sql -f /docker-entrypoint-initdb.d/02-auth.sql -f /docker-entrypoint-initdb.d/03-animals.sql -f /docker-entrypoint-initdb.d/04-admin-animals.sql -f /docker-entrypoint-initdb.d/05-home-settings.sql -f /docker-entrypoint-initdb.d/06-demo-animal-costs.sql'
+docker compose exec -T db sh -c 'psql -v ON_ERROR_STOP=1 -U $POSTGRES_USER -d $POSTGRES_DB -f /docker-entrypoint-initdb.d/01-users.sql -f /docker-entrypoint-initdb.d/02-auth.sql -f /docker-entrypoint-initdb.d/03-animals.sql -f /docker-entrypoint-initdb.d/04-admin-animals.sql -f /docker-entrypoint-initdb.d/04-quiz.sql -f /docker-entrypoint-initdb.d/05-home-settings.sql -f /docker-entrypoint-initdb.d/06-demo-animal-costs.sql'
 docker compose up -d --build
 ```
 
