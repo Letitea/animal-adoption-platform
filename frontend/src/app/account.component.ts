@@ -40,7 +40,13 @@ export class AccountComponent implements OnInit {
   ngOnInit(): void {
     if (this.page !== '/admin') return;
     this.http.get<{ members: number }>('/api/admin').subscribe({
-      next: ({ members }) => this.adminMembers.set(members),
+      next: ({ members }) => {
+        this.adminMembers.set(members);
+        const memberEmail = this.route.snapshot.queryParamMap.get('memberEmail');
+        if (memberEmail) {
+          this.lookupMemberSettings(null, memberEmail);
+        }
+      },
       error: ({ status }) => this.pageMessage.set(status === 403 ? '沒有權限' : '無法載入管理功能'),
     });
   }
@@ -56,8 +62,8 @@ export class AccountComponent implements OnInit {
       : '/home-settings';
   }
 
-  lookupMemberSettings(event: Event, email: string): void {
-    event.preventDefault();
+  lookupMemberSettings(event: Event | null, email: string): void {
+    event?.preventDefault();
     if (this.lookingUpMember()) return;
     this.memberSettings.set(null);
     this.memberLookupMessage.set('正在查詢…');

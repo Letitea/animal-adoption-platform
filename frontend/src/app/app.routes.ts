@@ -11,6 +11,7 @@ import { adminGuard } from './admin/admin.guard';
 import { AdminAnimalsComponent } from './admin/admin-animals.component';
 import { AnimalFormComponent } from './admin/animal-form.component';
 import { AdminUsersComponent } from './admin/admin-users.component';
+import { AdminMembersComponent } from './admin/admin-members.component';
 
 export const routes: Routes = [
   { path: '', component: AnimalListComponent, title: '毛孩找家 | 動物領養平台' },
@@ -25,6 +26,7 @@ export const routes: Routes = [
   { path: 'admin/animals/new', component: AnimalFormComponent, title: '新增動物 | 毛孩找家', canActivate: [adminGuard] },
   { path: 'admin/animals/:id/edit', component: AnimalFormComponent, title: '編輯動物 | 毛孩找家', canActivate: [adminGuard] },
   { path: 'admin/quiz', component: AdminQuizComponent, title: '衛教題庫設定 | 毛孩找家', canActivate: [adminGuard] },
+  { path: 'admin/members', component: AdminMembersComponent, title: '會員列表 | 毛孩找家', canActivate: [adminGuard] },
   { path: 'admin/users', component: AdminUsersComponent, title: '管理員設定 | 毛孩找家', canActivate: [adminGuard] },
   { path: 'animals/:id/apply', component: ComingSoonComponent },
   { path: '**', redirectTo: '' },
