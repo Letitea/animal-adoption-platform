@@ -1,0 +1,33 @@
+<h1>管理員設定</h1>
+
+@switch (state()) {
+  @case ('loading') { <div class="state-box" role="status">載入中…</div> }
+  @case ('forbidden') { <div class="state-box state-error" role="alert">沒有權限</div> }
+  @case ('error') {
+    <div class="state-box state-error">
+      <p>無法載入會員資料。</p>
+      <button type="button" class="btn" (click)="load()">重試</button>
+    </div>
+  }
+  @case ('loaded') {
+    <p class="admin-message" role="status">{{ message() }}</p>
+    <table class="admin-table">
+      <thead><tr><th>Email</th><th>身分</th><th>操作</th></tr></thead>
+      <tbody>
+        @for (user of users(); track user.id) {
+          <tr>
+            <td>{{ user.email }}</td>
+            <td>{{ user.isSystemAdmin ? '系統管理員' : user.role === 'admin' ? '管理員' : '一般會員' }}</td>
+            <td class="actions">
+              @if (user.role === 'member') {
+                <button type="button" class="btn btn-small" [disabled]="busyId() !== null" (click)="grant(user)">設為管理員</button>
+              } @else if (isSystemAdmin && !user.isSystemAdmin) {
+                <button type="button" class="btn btn-small btn-danger" [disabled]="busyId() !== null" (click)="revoke(user)">移除管理員</button>
+              }
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  }
+}

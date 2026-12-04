@@ -22,6 +22,7 @@ async function currentUser(req, db) {
   if (!token) return null;
   const { rows } = await db.query(
     `SELECT users.id, users.email, users.display_name AS "displayName", users.role,
+            users.is_system_admin AS "isSystemAdmin",
             users.quiz_passed AS "quizPassed", users.quiz_next_retry_at AS "quizNextRetryAt"
      FROM user_sessions JOIN users ON users.id = user_sessions.user_id
      WHERE token_hash = $1 AND expires_at > NOW()`, [digest(token)]

@@ -1,6 +1,7 @@
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import {
   QuestionSpecies,
   QuestionType,
@@ -21,7 +22,7 @@ interface AdminQuestion {
 
 @Component({
   selector: 'app-admin-quiz',
-  imports: [FormsModule],
+  imports: [FormsModule, RouterLink],
   templateUrl: './admin-quiz.component.html',
   styleUrl: './admin-quiz.component.css',
 })
@@ -30,6 +31,7 @@ export class AdminQuizComponent implements OnInit {
 
   readonly questions = signal<AdminQuestion[]>([]);
   readonly loading = signal(true);
+  readonly authorized = signal(false);
   readonly error = signal('');
   readonly filterSpecies = signal<'all' | QuestionSpecies>('all');
 
@@ -72,11 +74,13 @@ export class AdminQuizComponent implements OnInit {
     this.error.set('');
     this.http.get<{ data: AdminQuestion[] }>('/api/admin/quiz/questions').subscribe({
       next: (res) => {
+        this.authorized.set(true);
         this.questions.set(res.data);
         this.loading.set(false);
       },
-      error: () => {
-        this.error.set('無法載入題庫資料');
+      error: (err: HttpErrorResponse) => {
+        this.authorized.set(false);
+        this.error.set(err.status === 403 ? '沒有權限' : '無法載入題庫資料');
         this.loading.set(false);
       },
     });

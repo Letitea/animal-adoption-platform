@@ -95,6 +95,22 @@ docker compose up --build
    | `GET /api/health` | 健康檢查（含資料庫連線狀態） |
    | `GET /api/animals` | 動物清單 `{ count, data }`，不含已下架（`removed`）的動物 |
    | `GET /api/animals/:id` | 單隻動物 `{ data }`；編號不是正整數、不存在或已下架都回 `404 { "error": "ANIMAL_NOT_FOUND" }` |
+   | `GET /api/recommendations` | 推薦清單，只含待領養（`available`）的動物（Story 3 會在此加上配對邏輯） |
+
+4. **後台 API**（需管理員登入；訪客 `401`、一般會員 `403 沒有權限`）：
+
+   | 方法與路徑 | 說明 |
+   | --- | --- |
+   | `GET /api/admin/animals`、`GET /api/admin/animals/:id` | 全部動物（含已下架），含 `version` |
+   | `POST /api/admin/animals` | 新增（狀態為待領養）。必填：名字、照片、種類、體型、每月預估花費（0 到 100,000 的整數）；選填：性格等 |
+   | `PUT /api/admin/animals/:id` | 編輯，須帶 `version`；被其他人改過回 `409 version_conflict` |
+   | `PATCH /api/admin/animals/:id/status` | `{ status, version }`：`adopted` 已被領養、`removed` 下架、`available` 重新上架 |
+   | `POST /api/admin/photos` | 上傳照片（請求本文即檔案）；PNG／JPEG／WebP 且小於 10 MB，回傳 `{ photo_url }` |
+   | `GET /api/admin/users` | 會員與管理員清單 |
+   | `POST /api/admin/users/:id/admin` | 任何管理員都能把一般會員設為管理員 |
+   | `DELETE /api/admin/users/:id/admin` | 只有系統管理員能移除管理員（降回一般會員）；系統管理員本身不能被移除 |
+
+   每次新增、編輯、變更狀態都會寫入 `animal_audit_log`（誰、什麼時間、改了什麼）。上傳的照片存在 Docker volume `animal_photos`。
 
 > 既有資料庫請依下方「既有資料庫升級」步驟套用 migration，以保留原本的動物與會員資料。
 
@@ -182,7 +198,7 @@ animal-adoption-platform/
 
 ```sh
 docker compose up -d --wait db
-docker compose exec -T db sh -c 'psql -v ON_ERROR_STOP=1 -U $POSTGRES_USER -d $POSTGRES_DB -f /docker-entrypoint-initdb.d/01-users.sql -f /docker-entrypoint-initdb.d/02-auth.sql -f /docker-entrypoint-initdb.d/03-animals.sql'
+docker compose exec -T db sh -c 'psql -v ON_ERROR_STOP=1 -U $POSTGRES_USER -d $POSTGRES_DB -f /docker-entrypoint-initdb.d/01-users.sql -f /docker-entrypoint-initdb.d/02-auth.sql -f /docker-entrypoint-initdb.d/03-animals.sql -f /docker-entrypoint-initdb.d/04-admin-animals.sql'
 docker compose up -d --build
 ```
 
@@ -190,7 +206,17 @@ docker compose up -d --build
 
 首頁提供 `/register` 和 `/login`。一般會員登入後會進入 `/home-settings`，管理員登入後會進入 `/admin`。
 
-由組內操作人員在可信任的終端預建管理員。以下 PowerShell 命令會隱藏密碼輸入，並透過標準輸入傳給容器。
+### 系統管理員
+
+後端啟動時，若資料庫裡還沒有系統管理員，會依 `.env` 的 `SYSTEM_ADMIN_EMAIL`／`SYSTEM_ADMIN_PASSWORD` 建立一位（預設 `admin@example.com`／`ChangeMe123`，**正式部署前務必修改**）。若該 Email 已註冊，會把該帳號升為系統管理員並改用設定的密碼。已有系統管理員後，再改這兩個變數不會有任何作用。
+
+- 系統管理員與管理員都能在 `/admin/users` 把一般會員設為管理員。
+- 只有系統管理員能移除管理員（降回一般會員，立即失去後台權限）。
+- 管理員在 `/admin/animals` 新增、編輯、標記已被領養、下架或重新上架動物。訪客開啟後台網址會被帶到登入頁，一般會員會看到「沒有權限」。
+
+也可以用下列命令另外預建一般管理員：
+
+以下 PowerShell 命令會隱藏密碼輸入，並透過標準輸入傳給容器。
 
 ```powershell
 $adminPassword = Read-Host '管理員密碼' -AsSecureString

@@ -36,7 +36,13 @@
     } @else if (page === '/admin') {
       <h1>管理員頁面</h1>
       @if (adminMembers() !== null) {
-        <section aria-labelledby="admin-tools"><h2 id="admin-tools">會員管理</h2><p>一般會員數量：{{ adminMembers() }}</p></section>
-        <app-admin-quiz />
+        <section aria-labelledby="admin-tools">
+          <h2 id="admin-tools">管理功能</h2>
+          <ul class="admin-links">
+            <li><a routerLink="/admin/animals">動物管理</a>：新增、編輯、標記已被領養、下架</li>
+            <li><a routerLink="/admin/quiz">衛教題庫設定</a>：新增、編輯、刪除貓咪、狗狗與通用衛教題目</li>
+            <li><a routerLink="/admin/users">管理員設定</a>：一般會員數量 {{ adminMembers() }}</li>
+          </ul>
+        </section>
       } @else { <p role="status">{{ pageMessage() || '確認權限中…' }}</p> }
 }

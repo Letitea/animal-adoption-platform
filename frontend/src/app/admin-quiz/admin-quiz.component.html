@@ -1,16 +1,25 @@
 <section class="admin-quiz" aria-labelledby="quiz-bank-heading">
-  <div class="section-top">
-    <div>
-      <h2 id="quiz-bank-heading">衛教快問快答題庫管理</h2>
-      <p class="pool-info">
-        貓咪可抽題數（貓咪＋通用）：<strong>{{ catPoolCount() }}</strong> 題 ｜
-        狗狗可抽題數（狗狗＋通用）：<strong>{{ dogPoolCount() }}</strong> 題
-        @if (catPoolCount() < 10 || dogPoolCount() < 10) {
-          <span class="pool-warn">（各類別＋通用題目至少需 10 題才能出題）</span>
-        }
-      </p>
+  @if (!authorized()) {
+    <h1 id="quiz-bank-heading">衛教快問快答題庫管理</h1>
+    @if (loading()) {
+      <p role="status">確認權限中…</p>
+    } @else {
+      <p class="msg-error" role="status">{{ error() }}</p>
+    }
+  } @else {
+    <a class="back-link" routerLink="/admin">← 回管理員頁面</a>
+    <div class="section-top">
+      <div>
+        <h1 id="quiz-bank-heading">衛教快問快答題庫管理</h1>
+        <p class="pool-info">
+          貓咪可抽題數（貓咪＋通用）：<strong>{{ catPoolCount() }}</strong> 題 ｜
+          狗狗可抽題數（狗狗＋通用）：<strong>{{ dogPoolCount() }}</strong> 題
+          @if (catPoolCount() < 10 || dogPoolCount() < 10) {
+            <span class="pool-warn">（各類別＋通用題目至少需 10 題才能出題）</span>
+          }
+        </p>
+      </div>
     </div>
-  </div>
 
   <form class="question-form" (submit)="saveQuestion($event)">
     <h3>{{ editingId() ? '編輯題目 #' + editingId() : '新增衛教題目' }}</h3>
@@ -162,5 +171,6 @@
         </article>
       }
     </div>
+  }
   }
 </section>

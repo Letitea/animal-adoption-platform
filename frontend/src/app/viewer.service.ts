@@ -3,12 +3,13 @@ import { Injectable, computed, inject, signal } from '@angular/core';
 import type { Viewer } from './animal.model';
 
 export interface UserSession {
-  id: number;
+  id: string;
   email: string;
   displayName?: string;
   role: 'member' | 'admin';
   quizPassed: boolean;
   quizNextRetryAt: string | null;
+  isSystemAdmin: boolean;
 }
 
 @Injectable({ providedIn: 'root' })

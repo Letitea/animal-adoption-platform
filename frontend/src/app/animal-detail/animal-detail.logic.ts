@@ -5,7 +5,7 @@ export const NOT_PROVIDED = '收容所尚未提供';
 
 export interface DetailField {
   key: 'photo' | 'name' | 'species' | 'gender' | 'age' | 'size' | 'neutered'
-    | 'vaccine' | 'description' | 'monthlyCost';
+    | 'vaccine' | 'personality' | 'description' | 'monthlyCost';
   label: string;
   /** 要顯示的文字；照片欄位為圖片網址（沒提供時為「收容所尚未提供」） */
   value: string;
@@ -61,7 +61,7 @@ export function resolveAction(status: AnimalStatus | string, viewer: Viewer): De
   }
 }
 
-/** 詳細頁正好 10 個欄位，依畫面順序排列（不含 breed） */
+/** 詳細頁正好 11 個欄位，依畫面順序排列（不含 breed） */
 export function toDetailFields(animal: Animal): DetailField[] {
   const text = (key: DetailField['key'], label: string, v: string | null | undefined): DetailField => ({
     key,
@@ -84,6 +84,7 @@ export function toDetailFields(animal: Animal): DetailField[] {
       missing: animal.neutered == null,
     },
     text('vaccine', '疫苗狀況', animal.vaccine_status),
+    text('personality', '性格', animal.personality),
     text('description', '個性描述', animal.description),
     {
       key: 'monthlyCost',
