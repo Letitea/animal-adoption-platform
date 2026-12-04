@@ -153,6 +153,36 @@ function registerAdminRoutes(app, db, { uploadDir }) {
       return res.status(201).json({ photo_url: `/api/uploads/${name}` });
     }));
 
+  // ---------- 管理員查看會員列表（Story 8：唯讀、分頁、依註冊日期新到舊） ----------
+  admin.get('/members', route(async (req, res) => {
+    const rawPage = req.query.page;
+    const rawLimit = req.query.limit;
+    const page = rawPage !== undefined && POSITIVE_INT.test(String(rawPage)) ? Number(rawPage) : 1;
+    const limitParsed = rawLimit !== undefined && POSITIVE_INT.test(String(rawLimit)) ? Number(rawLimit) : 20;
+    const limit = Math.min(limitParsed, 100);
+    const offset = (page - 1) * limit;
+
+    const { rows: countRows } = await db.query('SELECT COUNT(*)::int AS total FROM users');
+    const totalCount = countRows[0]?.total ?? 0;
+
+    const { rows } = await db.query(
+      `SELECT id, email, display_name AS "displayName", role,
+              quiz_passed AS "quizPassed", created_at AS "createdAt"
+       FROM users
+       ORDER BY created_at DESC, id DESC
+       LIMIT $1 OFFSET $2`,
+      [limit, offset]
+    );
+
+    res.json({
+      page,
+      limit,
+      totalCount,
+      totalPages: Math.max(1, Math.ceil(totalCount / limit)),
+      data: rows,
+    });
+  }));
+
   // ---------- 管理員權限 ----------
   admin.get('/users', route(async (_req, res) => {
     const { rows } = await db.query(
