@@ -95,7 +95,7 @@ docker compose up --build
    | `GET /api/health` | 健康檢查（含資料庫連線狀態） |
    | `GET /api/animals` | 動物清單 `{ count, data }`，不含已下架（`removed`）的動物 |
    | `GET /api/animals/:id` | 單隻動物 `{ data }`；編號不是正整數、不存在或已下架都回 `404 { "error": "ANIMAL_NOT_FOUND" }` |
-   | `GET /api/recommendations` | 推薦清單，只含待領養（`available`）的動物（Story 3 會在此加上配對邏輯） |
+   | `GET /api/recommendations` | 依登入會員儲存的每月預算推薦待領養動物 |
 
 4. **後台 API**（需管理員登入；訪客 `401`、一般會員 `403 沒有權限`）：
 
@@ -198,13 +198,15 @@ animal-adoption-platform/
 
 ```sh
 docker compose up -d --wait db
-docker compose exec -T db sh -c 'psql -v ON_ERROR_STOP=1 -U $POSTGRES_USER -d $POSTGRES_DB -f /docker-entrypoint-initdb.d/01-users.sql -f /docker-entrypoint-initdb.d/02-auth.sql -f /docker-entrypoint-initdb.d/03-animals.sql -f /docker-entrypoint-initdb.d/04-admin-animals.sql'
+docker compose exec -T db sh -c 'psql -v ON_ERROR_STOP=1 -U $POSTGRES_USER -d $POSTGRES_DB -f /docker-entrypoint-initdb.d/01-users.sql -f /docker-entrypoint-initdb.d/02-auth.sql -f /docker-entrypoint-initdb.d/03-animals.sql -f /docker-entrypoint-initdb.d/04-admin-animals.sql -f /docker-entrypoint-initdb.d/05-home-settings.sql -f /docker-entrypoint-initdb.d/06-demo-animal-costs.sql'
 docker compose up -d --build
 ```
 
 ## 會員入口與管理員建置
 
 首頁提供 `/register` 和 `/login`。一般會員登入後會進入 `/home-settings`，管理員登入後會進入 `/admin`。
+
+推薦模組可用登入的會員工作階段呼叫 `GET /api/home-settings`。回傳 `null` 表示尚未設定，已設定則回傳 `housingType`（`studio`、`apartment` 或 `townhouse`）、`areaPing`、`hasBalconyOrYard`、`monthlyBudget` 和 `hasActivitySpace`（未填時為 `null`）。`PUT /api/home-settings` 使用相同欄位儲存本人設定。管理員可由管理頁輸入會員 Email 查閱設定。
 
 ### 系統管理員
 

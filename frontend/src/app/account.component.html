@@ -24,24 +24,31 @@
       </form>
       }
     </section>
-    } @else if (page === '/home-settings') {
-      <h1>居家環境設定</h1>
-      @if (account === 'checking') { <p role="status">確認登入狀態中…</p> }
-      @else if (account === 'guest') { <p role="status">請先登入</p> }
-      @else if (account === 'error') { <p role="status">無法載入登入狀態</p> }
-      @else {
-        <p>{{ account.email }}</p>
-        <p>{{ account.role === 'member' ? '一般會員' : '管理員' }}</p>
-      }
     } @else if (page === '/admin') {
       <h1>管理員頁面</h1>
       @if (adminMembers() !== null) {
-        <section aria-labelledby="admin-tools">
+        <section class="member-section" aria-labelledby="admin-tools">
           <h2 id="admin-tools">管理功能</h2>
           <ul class="admin-links">
             <li><a routerLink="/admin/animals">動物管理</a>：新增、編輯、標記已被領養、下架</li>
             <li><a routerLink="/admin/users">管理員設定</a>：一般會員數量 {{ adminMembers() }}</li>
           </ul>
+          <form (submit)="lookupMemberSettings($event, memberEmail.value)">
+            <label for="lookup-email">會員 Email</label>
+            <input #memberEmail id="lookup-email" type="email" required [readOnly]="lookingUpMember()" />
+            <button class="btn lookup-button" type="submit" [disabled]="lookingUpMember()">查看居家設定</button>
+          </form>
+          <p role="status">{{ memberLookupMessage() }}</p>
+          @if (memberSettings(); as settings) {
+            <h3>居家設定（唯讀）</h3>
+            <dl>
+              <dt>住宅類型</dt><dd>{{ housingLabels[settings.housingType] }}</dd>
+              <dt>坪數</dt><dd>{{ settings.areaPing | number }} 坪</dd>
+              <dt>陽台或庭院</dt><dd>{{ settings.hasBalconyOrYard ? '有' : '沒有' }}</dd>
+              <dt>每月預算</dt><dd>{{ settings.monthlyBudget | number }} 元</dd>
+              <dt>活動空間</dt><dd>{{ settings.hasActivitySpace === null ? '未填' : settings.hasActivitySpace ? '有' : '沒有' }}</dd>
+            </dl>
+          }
         </section>
       } @else { <p role="status">{{ pageMessage() || '確認權限中…' }}</p> }
 }
