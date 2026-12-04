@@ -1,4 +1,5 @@
 const { authRoute, currentUser } = require('./auth');
+const dogSpecies = /[狗犬]|^dogs?$/i;
 
 const fields = `housing_type AS "housingType", area_ping::double precision AS "areaPing",
   has_balcony_or_yard AS "hasBalconyOrYard", monthly_budget AS "monthlyBudget",
@@ -63,11 +64,15 @@ function registerHomeSettingsRoutes(app, db, animalColumns) {
   app.get('/api/recommendations', requireRole('member', async (_req, res, userId) => {
     const settings = await readSettings(userId);
     if (!settings) return res.status(409).json({ code: 'home_settings_required' });
-    const { rows: data } = await db.query(`
+    const { housingType, areaPing, monthlyBudget } = settings;
+    const { rows } = await db.query(`
       SELECT ${animalColumns} FROM animals
       WHERE status = 'available' AND monthly_cost <= $1
-      ORDER BY monthly_cost, id`, [settings.monthlyBudget]);
-    return res.json({ monthlyBudget: settings.monthlyBudget, count: data.length, data });
+      ORDER BY monthly_cost, id`, [monthlyBudget]);
+    const allowLargeDogs = housingType !== 'studio' && areaPing > 10;
+    const data = allowLargeDogs ? rows : rows.filter((animal) =>
+      animal.size?.trim() !== '大型' || !dogSpecies.test(animal.species.trim()));
+    return res.json({ housingType, areaPing, monthlyBudget, count: data.length, data });
   }));
 }
 

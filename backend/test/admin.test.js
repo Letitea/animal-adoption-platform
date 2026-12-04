@@ -192,10 +192,11 @@ describe('編輯與狀態變更（樂觀鎖）', () => {
 
 describe('前台：下架不出現在清單；已被領養、下架都不出現在推薦', () => {
   test('GET /api/recommendations 只查預算內的 available 動物', async () => {
-    const db = createFakeDb([[/FROM home_settings/, [{ monthlyBudget: 3000 }]], [/FROM animals/, []]]);
+    const settings = { housingType: 'apartment', areaPing: 25, monthlyBudget: 3000 };
+    const db = createFakeDb([[/FROM home_settings/, [settings]], [/FROM animals/, []]]);
     const res = await request(createApp(db)).get('/api/recommendations').set('Cookie', cookie('ming'));
     assert.equal(res.status, 200);
-    assert.deepEqual(res.body, { monthlyBudget: 3000, count: 0, data: [] });
+    assert.deepEqual(res.body, { ...settings, count: 0, data: [] });
     const query = db.calls.find(({ sql }) => sql.includes('FROM animals'));
     assert.match(query.sql, /status = 'available' AND monthly_cost <= \$1/);
     assert.deepEqual(query.params, [3000]);
