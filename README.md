@@ -84,12 +84,40 @@ docker compose up --build
 當終端機看到 `animal-adoption-backend` 顯示 `Backend API listening on http://0.0.0.0:3000` 且前端也啟動完成後，打開瀏覽器確認：
 
 1. **前端首頁**：[http://localhost:4200](http://localhost:4200)
-   - 右上角狀態列應顯示綠色的 **「PostgreSQL 已連線」**。
-   - 頁面下方會顯示 4 隻預設的待領養毛孩卡片（豆漿、阿財、橘子、麻糬）。
+   - 頁面下方會顯示 5 隻預設毛孩卡片（豆豆、阿福、豆漿、阿財、麻糬）；阿福已被領養，卡片標示「已找到家」。已下架的橘子不會出現在清單中。
+   - 點任一張卡片會進到 `/animals/:id` 詳細頁，顯示照片、名字、種類、性別、年齡、體型、是否結紮、疫苗狀況、個性描述、每月預估花費共 10 個欄位；收容所沒提供的欄位會顯示「收容所尚未提供」（可看麻糬）。
 2. **後端健康檢查 API**：[http://localhost:3000/api/health](http://localhost:3000/api/health)
    - 回傳 `"status": "ok"` 與 `"database": "connected"`。
-3. **動物列表 API**：[http://localhost:3000/api/animals](http://localhost:3000/api/animals)
-   - 回傳 PostgreSQL `animals` 資料表的 JSON 資料。
+3. **動物 API**：
+
+   | 方法與路徑 | 說明 |
+   | --- | --- |
+   | `GET /api/health` | 健康檢查（含資料庫連線狀態） |
+   | `GET /api/animals` | 動物清單 `{ count, data }`，不含已下架（`removed`）的動物 |
+   | `GET /api/animals/:id` | 單隻動物 `{ data }`；編號不是正整數、不存在或已下架都回 `404 { "error": "ANIMAL_NOT_FOUND" }` |
+
+> ⚠️ **資料表結構有更新**（新增體型、結紮、疫苗、照片、每月花費等欄位）。如果你之前已經啟動過，請先執行 `docker compose down -v` 清除舊的資料庫 volume，再 `docker compose up --build`，`init.sql` 才會重新執行。
+
+### 暫時的登入／測驗狀態（開發用）
+
+登入與衛教測驗功能尚未完成，詳細頁的申請按鈕暫時依瀏覽器 localStorage 判斷身分（`frontend/src/app/viewer.service.ts`）。可在瀏覽器 DevTools Console 切換：
+
+```js
+localStorage.removeItem('auth_token');            // 訪客 → 「登入後申請」
+localStorage.setItem('auth_token', 'dev');        // 已登入、未通過測驗 → 「先完成衛教測驗」
+localStorage.setItem('quiz_passed', 'true');      // 已登入且通過測驗 → 「申請領養」
+```
+
+切換後重新整理頁面即可。`/login`、`/quiz`、`/animals/:id/apply` 目前是「開發中」佔位頁。
+
+### 執行測試
+
+需要本機安裝 Node.js 24：
+
+```bash
+cd backend && npm install && npm test    # API 測試（node:test + supertest，不需要資料庫）
+cd frontend && npm install && npm test   # 詳細頁顯示邏輯的單元測試
+```
 
 ---
 
@@ -112,16 +140,25 @@ docker compose up --build
 animal-adoption-platform/
 ├── backend/                  # Node.js + Express 後端 API
 │   ├── src/
+│   │   ├── app.js            # createApp(db)：所有 API 路由 (/api/health, /api/animals, /api/animals/:id)
 │   │   ├── db.js             # PostgreSQL 連線池設定
-│   │   └── index.js          # API 路由 (/api/health, /api/animals)
+│   │   └── index.js          # 啟動伺服器（listen 與關機處理）
+│   ├── test/
+│   │   └── animals.test.js   # API 測試（注入假的 db）
 │   ├── Dockerfile
 │   └── package.json
 ├── database/
 │   └── init.sql              # PostgreSQL 初始化建表與預設測試資料
 ├── frontend/                 # Angular 22 前端專案
 │   ├── src/app/
-│   │   ├── app.component.*   # 首頁畫面與 API 串接邏輯
-│   │   └── app.config.ts     # HttpClient 設定
+│   │   ├── app.component.*   # 外殼：導覽列、路由頁面、頁尾
+│   │   ├── app.routes.ts     # 路由：/、/animals/:id
+│   │   ├── app.config.ts     # HttpClient 與 Router 設定
+│   │   ├── animal.model.ts   # 動物資料型別
+│   │   ├── viewer.service.ts # 瀏覽者身分（暫時從 localStorage 讀）
+│   │   ├── animal-list/      # 首頁毛孩清單
+│   │   └── animal-detail/    # 毛孩詳細頁與顯示邏輯（含單元測試）
+│   ├── src/assets/animals/   # 毛孩照片與預設圖
 │   ├── Dockerfile            # 多階段建置並交由 Nginx 提供服務
 │   ├── nginx.conf            # 前端靜態檔與 /api/ 反向代理設定
 │   ├── proxy.conf.json       # 本機開發用的 API proxy 設定
