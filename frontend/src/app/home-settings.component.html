@@ -1,0 +1,74 @@
+<h1>居家環境設定</h1>
+@switch (status()) {
+  @case ('loading') { <p role="status">正在載入設定…</p> }
+  @case ('guest') {
+    <p>請登入後設定居家環境。</p>
+    <a class="btn" routerLink="/login">登入</a>
+  }
+  @case ('forbidden') { <p role="status">沒有權限</p> }
+  @case ('error') {
+    <p role="alert">無法載入設定，請稍後再試。</p>
+    <button class="btn" type="button" (click)="load()">重試</button>
+  }
+  @case ('ready') {
+    @let saved = settings();
+    @let problems = errors();
+    <form #form novalidate (submit)="save($event, form)">
+      <fieldset [disabled]="saving()">
+        <div>
+          <label for="housing-type">住宅類型</label>
+          <select id="housing-type" name="housingType" required [value]="saved?.housingType ?? ''"
+            [attr.aria-invalid]="!!problems.housingType" aria-describedby="housing-type-error">
+            <option value="" disabled>請選擇</option>
+            <option value="studio">套房</option>
+            <option value="apartment">公寓</option>
+            <option value="townhouse">透天</option>
+          </select>
+          <p class="field-error" id="housing-type-error" aria-live="polite">{{ problems.housingType }}</p>
+        </div>
+
+        <div>
+          <label for="area-ping">坪數</label>
+          <input id="area-ping" name="areaPing" type="text" inputmode="numeric" required
+            [value]="saved?.areaPing ?? ''" [attr.aria-invalid]="!!problems.areaPing"
+            aria-describedby="area-hint area-error" />
+          <small id="area-hint">請填大於 0 的整數</small>
+          <p class="field-error" id="area-error" aria-live="polite">{{ problems.areaPing }}</p>
+        </div>
+
+        <div>
+          <label for="balcony-or-yard">有陽台或庭院嗎？</label>
+          <select id="balcony-or-yard" name="hasBalconyOrYard" required
+            [value]="saved ? (saved.hasBalconyOrYard ? 'yes' : 'no') : ''"
+            [attr.aria-invalid]="!!problems.hasBalconyOrYard" aria-describedby="balcony-error">
+            <option value="" disabled>請選擇</option>
+            <option value="yes">有</option>
+            <option value="no">沒有</option>
+          </select>
+          <p class="field-error" id="balcony-error" aria-live="polite">{{ problems.hasBalconyOrYard }}</p>
+        </div>
+
+        <div>
+          <label for="monthly-budget">每月預算</label>
+          <input id="monthly-budget" name="monthlyBudget" type="text" inputmode="numeric" required
+            [value]="saved?.monthlyBudget ?? ''" [attr.aria-invalid]="!!problems.monthlyBudget"
+            aria-describedby="budget-hint budget-error" />
+          <small id="budget-hint">新臺幣 0 到 100,000 元，請填整數</small>
+          <p class="field-error" id="budget-error" aria-live="polite">{{ problems.monthlyBudget }}</p>
+        </div>
+
+        <div>
+          <label for="activity-space">有活動空間嗎？（選填）</label>
+          <select id="activity-space" name="hasActivitySpace"
+            [value]="saved?.hasActivitySpace == null ? '' : (saved?.hasActivitySpace ? 'yes' : 'no')">
+            <option value="">未填</option>
+            <option value="yes">有</option>
+            <option value="no">沒有</option>
+          </select>
+        </div>
+      </fieldset>
+      <button class="btn" type="submit" [disabled]="saving()">{{ saving() ? '儲存中…' : '儲存並查看推薦' }}</button>
+      @if (saveError()) { <p class="field-error" role="alert">{{ saveError() }}</p> }
+    </form>
+  }
+}

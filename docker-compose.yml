@@ -17,6 +17,8 @@ services:
       - ./database/migrations/003_upgrade_animals.sql:/docker-entrypoint-initdb.d/03-animals.sql:ro
       - ./database/migrations/004_create_quiz.sql:/docker-entrypoint-initdb.d/04-quiz.sql:ro
       - ./database/migrations/004_admin_animals.sql:/docker-entrypoint-initdb.d/04-admin-animals.sql:ro
+      - ./database/migrations/005_home_settings.sql:/docker-entrypoint-initdb.d/05-home-settings.sql:ro
+      - ./database/migrations/006_demo_animal_costs.sql:/docker-entrypoint-initdb.d/06-demo-animal-costs.sql:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres} -d ${POSTGRES_DB:-animal_adoption}"]
       interval: 5s

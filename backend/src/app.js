@@ -2,6 +2,7 @@ const express = require('express');
 const cors = require('cors');
 const path = require('node:path');
 const { registerAuthRoutes } = require('./auth');
+const { registerHomeSettingsRoutes } = require('./home-settings');
 const { registerAdminRoutes } = require('./admin');
 const { registerQuizRoutes } = require('./quiz');
 
@@ -92,23 +93,8 @@ function createApp(db, { uploadDir = process.env.UPLOAD_DIR || path.join(__dirna
     }
   });
 
-  // 推薦（Story 3 會在此加上配對邏輯）：只推薦待領養的動物，已被領養與已下架都不出現
-  app.get('/api/recommendations', async (_req, res) => {
-    try {
-      const result = await db.query(
-        `SELECT ${ANIMAL_COLUMNS}
-         FROM animals
-         WHERE status = 'available'
-         ORDER BY id ASC`
-      );
-      res.json({ count: result.rowCount, data: result.rows });
-    } catch (error) {
-      console.error('Failed to fetch recommendations:', error.message);
-      res.status(500).json({ error: 'Failed to load recommendations' });
-    }
-  });
-
   registerAuthRoutes(app, db);
+  registerHomeSettingsRoutes(app, db, ANIMAL_COLUMNS);
   registerAdminRoutes(app, db, { uploadDir });
   registerQuizRoutes(app, db);
   return app;

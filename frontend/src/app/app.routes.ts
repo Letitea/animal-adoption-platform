@@ -5,6 +5,8 @@ import { ComingSoonComponent } from './coming-soon.component';
 import { AccountComponent } from './account.component';
 import { QuizComponent } from './quiz/quiz.component';
 import { AdminQuizComponent } from './admin-quiz/admin-quiz.component';
+import { HomeSettingsComponent } from './home-settings.component';
+import { RecommendationsComponent } from './recommendations.component';
 import { adminGuard } from './admin/admin.guard';
 import { AdminAnimalsComponent } from './admin/admin-animals.component';
 import { AnimalFormComponent } from './admin/animal-form.component';
@@ -15,7 +17,8 @@ export const routes: Routes = [
   { path: 'animals/:id', component: AnimalDetailComponent, title: '毛孩詳細資料 | 毛孩找家' },
   { path: 'login', component: AccountComponent, title: '登入 | 毛孩找家' },
   { path: 'register', component: AccountComponent, title: '註冊 | 毛孩找家' },
-  { path: 'home-settings', component: AccountComponent, title: '居家環境設定 | 毛孩找家' },
+  { path: 'home-settings', component: HomeSettingsComponent, title: '居家環境設定 | 毛孩找家' },
+  { path: 'recommendations', component: RecommendationsComponent, title: '推薦給我 | 毛孩找家' },
   { path: 'quiz', component: QuizComponent, title: '衛教快問快答 | 毛孩找家' },
   { path: 'admin', component: AccountComponent, title: '管理員頁面 | 毛孩找家', canActivate: [adminGuard] },
   { path: 'admin/animals', component: AdminAnimalsComponent, title: '動物管理 | 毛孩找家', canActivate: [adminGuard] },

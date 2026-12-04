@@ -1,0 +1,39 @@
+form {
+  max-width: 37rem;
+}
+
+fieldset {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px 24px;
+  border: 0;
+  padding: 0;
+  margin: 0 0 24px;
+  min-width: 0;
+}
+
+label {
+  display: block;
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+
+input, select {
+  width: 100%;
+  min-height: 44px;
+  border: 1px solid #9a8878;
+  border-radius: 8px;
+  padding: 8px 10px;
+  background: #fff;
+  color: inherit;
+  font: inherit;
+}
+
+[aria-invalid='true'] { border-color: #a62b2b; }
+.field-error { color: #a62b2b; margin: 4px 0 0; }
+.field-error:empty { margin: 0; }
+button:disabled { opacity: 0.65; cursor: wait; }
+
+@media (max-width: 530px) {
+  fieldset { grid-template-columns: 1fr; }
+}
