@@ -28,8 +28,11 @@
       <h1>管理員頁面</h1>
       @if (adminMembers() !== null) {
         <section class="member-section" aria-labelledby="admin-tools">
-          <h2 id="admin-tools">會員管理</h2>
-          <p>一般會員數量：{{ adminMembers() }}</p>
+          <h2 id="admin-tools">管理功能</h2>
+          <ul class="admin-links">
+            <li><a routerLink="/admin/animals">動物管理</a>：新增、編輯、標記已被領養、下架</li>
+            <li><a routerLink="/admin/users">管理員設定</a>：一般會員數量 {{ adminMembers() }}</li>
+          </ul>
           <form (submit)="lookupMemberSettings($event, memberEmail.value)">
             <label for="lookup-email">會員 Email</label>
             <input #memberEmail id="lookup-email" type="email" required [readOnly]="lookingUpMember()" />

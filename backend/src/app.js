@@ -1,10 +1,12 @@
 const express = require('express');
 const cors = require('cors');
+const path = require('node:path');
 const { registerAuthRoutes } = require('./auth');
 const { registerHomeSettingsRoutes } = require('./home-settings');
+const { registerAdminRoutes } = require('./admin');
 
 const ANIMAL_COLUMNS = `id, name, species, breed, age, gender, size, neutered,
-  vaccine_status, photo_url, monthly_cost, status, description, created_at`;
+  vaccine_status, photo_url, monthly_cost, personality, status, description, created_at`;
 
 // 動物編號只接受正整數字串（"1"、"42"），"abc"、"0"、"-1"、"1.5" 一律視為不存在
 const ANIMAL_ID_PATTERN = /^[1-9]\d*$/;
@@ -13,7 +15,7 @@ const ANIMAL_ID_PATTERN = /^[1-9]\d*$/;
  * 建立 Express app。db 由外部注入（正式環境用 ./db，測試用假的 db），
  * 只需要提供 query(sql, params) 方法。
  */
-function createApp(db) {
+function createApp(db, { uploadDir = process.env.UPLOAD_DIR || path.join(__dirname, '..', 'uploads') } = {}) {
   const app = express();
 
   app.use(
@@ -91,7 +93,8 @@ function createApp(db) {
   });
 
   registerAuthRoutes(app, db);
-  registerHomeSettingsRoutes(app, db);
+  registerHomeSettingsRoutes(app, db, ANIMAL_COLUMNS);
+  registerAdminRoutes(app, db, { uploadDir });
   return app;
 }
 

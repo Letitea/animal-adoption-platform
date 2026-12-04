@@ -15,8 +15,9 @@ services:
       - ./database/migrations/001_create_users.sql:/docker-entrypoint-initdb.d/01-users.sql:ro
       - ./database/migrations/002_add_auth.sql:/docker-entrypoint-initdb.d/02-auth.sql:ro
       - ./database/migrations/003_upgrade_animals.sql:/docker-entrypoint-initdb.d/03-animals.sql:ro
-      - ./database/migrations/004_home_settings.sql:/docker-entrypoint-initdb.d/04-home-settings.sql:ro
-      - ./database/migrations/005_demo_animal_costs.sql:/docker-entrypoint-initdb.d/05-demo-animal-costs.sql:ro
+      - ./database/migrations/004_admin_animals.sql:/docker-entrypoint-initdb.d/04-admin-animals.sql:ro
+      - ./database/migrations/005_home_settings.sql:/docker-entrypoint-initdb.d/05-home-settings.sql:ro
+      - ./database/migrations/006_demo_animal_costs.sql:/docker-entrypoint-initdb.d/06-demo-animal-costs.sql:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres} -d ${POSTGRES_DB:-animal_adoption}"]
       interval: 5s
@@ -36,8 +37,13 @@ services:
       PORT: 3000
       DATABASE_URL: postgresql://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgres}@db:5432/${POSTGRES_DB:-animal_adoption}
       CORS_ORIGIN: http://localhost:${FRONTEND_PORT:-4200}
+      UPLOAD_DIR: /app/uploads
+      SYSTEM_ADMIN_EMAIL: ${SYSTEM_ADMIN_EMAIL:-admin@example.com}
+      SYSTEM_ADMIN_PASSWORD: ${SYSTEM_ADMIN_PASSWORD:-ChangeMe123}
     ports:
       - "${BACKEND_PORT:-3000}:3000"
+    volumes:
+      - animal_photos:/app/uploads
 
   frontend:
     build:
@@ -52,3 +58,4 @@ services:
 
 volumes:
   postgres_data:
+  animal_photos:

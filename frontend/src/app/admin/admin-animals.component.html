@@ -1,0 +1,48 @@
+<h1>動物管理</h1>
+
+@switch (state()) {
+  @case ('loading') { <div class="state-box" role="status">載入中…</div> }
+  @case ('forbidden') { <div class="state-box state-error" role="alert">沒有權限</div> }
+  @case ('error') {
+    <div class="state-box state-error">
+      <p>無法載入動物資料。</p>
+      <button type="button" class="btn" (click)="load()">重試</button>
+    </div>
+  }
+  @case ('loaded') {
+    <div class="toolbar">
+      <a class="btn btn-primary" routerLink="/admin/animals/new">新增動物</a>
+      <p class="admin-message" role="status">{{ message() }}</p>
+    </div>
+    <table class="admin-table">
+      <thead>
+        <tr><th>照片</th><th>名字</th><th>種類</th><th>體型</th><th>每月預估花費</th><th>狀態</th><th>操作</th></tr>
+      </thead>
+      <tbody>
+        @for (animal of animals(); track animal.id) {
+          <tr [class.removed]="animal.status === 'removed'">
+            <td><img class="thumb" [src]="photoOf(animal)" [alt]="animal.name + ' 的照片'" /></td>
+            <td>{{ animal.name }}</td>
+            <td>{{ animal.species }}</td>
+            <td>{{ animal.size }}</td>
+            <td>{{ animal.monthly_cost.toLocaleString('en-US') }} 元</td>
+            <td><span class="status-tag" [attr.data-status]="animal.status">{{ labels[animal.status] }}</span></td>
+            <td class="actions">
+              <a class="btn btn-small" [routerLink]="['/admin/animals', animal.id, 'edit']">編輯</a>
+              @if (animal.status === 'available') {
+                <button type="button" class="btn btn-small" [disabled]="busyId() !== null" (click)="changeStatus(animal, 'adopted')">標記已被領養</button>
+              }
+              @if (animal.status === 'removed') {
+                <button type="button" class="btn btn-small" [disabled]="busyId() !== null" (click)="changeStatus(animal, 'available')">重新上架</button>
+              } @else {
+                <button type="button" class="btn btn-small btn-danger" [disabled]="busyId() !== null" (click)="changeStatus(animal, 'removed')">下架</button>
+              }
+            </td>
+          </tr>
+        } @empty {
+          <tr><td colspan="7">目前沒有動物資料。</td></tr>
+        }
+      </tbody>
+    </table>
+  }
+}

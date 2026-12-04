@@ -1,0 +1,103 @@
+<a class="back-link" routerLink="/admin/animals">← 回動物管理</a>
+<h1>{{ editing ? '編輯動物' : '新增動物' }}</h1>
+
+@switch (state()) {
+  @case ('loading') { <div class="state-box" role="status">載入中…</div> }
+  @case ('forbidden') { <div class="state-box state-error" role="alert">沒有權限</div> }
+  @case ('notFound') { <div class="state-box">找不到這隻動物</div> }
+  @case ('error') { <div class="state-box state-error">無法載入動物資料，請稍後再試。</div> }
+  @case ('ready') {
+    @let f = form();
+    @let e = errors();
+    <form class="animal-form" novalidate (submit)="save($event)">
+      <fieldset>
+        <legend>必填</legend>
+
+        <label class="required" for="animal-name">名字</label>
+        <input id="animal-name" [value]="f.name" maxlength="100" [attr.aria-invalid]="!!e.name"
+          aria-describedby="animal-name-error" (input)="update('name', $event)" />
+        <p id="animal-name-error" class="field-error" aria-live="polite">{{ e.name }}</p>
+
+        <label class="required" for="animal-photo_url">照片</label>
+        @if (f.photo_url) { <img class="photo-preview" [src]="f.photo_url" alt="目前的照片" /> }
+        <input id="animal-photo_url" type="file" accept="image/png,image/jpeg,image/webp"
+          [attr.aria-invalid]="!!e.photo_url || !!photoError()" aria-describedby="animal-photo-hint animal-photo-error"
+          [disabled]="uploading()" (change)="uploadPhoto($event)" />
+        <p id="animal-photo-hint" class="hint">PNG、JPEG、WebP，小於 10 MB。請使用收容所提供或已同意使用的照片。</p>
+        <p id="animal-photo-error" class="field-error" aria-live="polite">
+          {{ uploading() ? '照片上傳中…' : photoError() || e.photo_url }}
+        </p>
+
+        <label class="required" for="animal-species">種類</label>
+        <input id="animal-species" list="species-options" [value]="f.species" maxlength="50"
+          [attr.aria-invalid]="!!e.species" aria-describedby="animal-species-error" (input)="update('species', $event)" />
+        <datalist id="species-options"><option value="狗狗"></option><option value="貓咪"></option></datalist>
+        <p id="animal-species-error" class="field-error" aria-live="polite">{{ e.species }}</p>
+
+        <label class="required" for="animal-size">體型</label>
+        <select id="animal-size" [value]="f.size" [attr.aria-invalid]="!!e.size"
+          aria-describedby="animal-size-error" (change)="update('size', $event)">
+          <option value="">請選擇</option>
+          @for (size of sizes; track size) { <option [value]="size" [selected]="f.size === size">{{ size }}</option> }
+        </select>
+        <p id="animal-size-error" class="field-error" aria-live="polite">{{ e.size }}</p>
+
+        <label class="required" for="animal-monthly_cost">每月預估花費（元）</label>
+        <input id="animal-monthly_cost" inputmode="numeric" [value]="f.monthly_cost" placeholder="例如 2,500"
+          [attr.aria-invalid]="!!e.monthly_cost" aria-describedby="animal-cost-hint animal-cost-error"
+          (input)="update('monthly_cost', $event)" />
+        <p id="animal-cost-hint" class="hint">0 到 100,000 的整數</p>
+        <p id="animal-cost-error" class="field-error" aria-live="polite">{{ e.monthly_cost }}</p>
+      </fieldset>
+
+      <fieldset>
+        <legend>選填</legend>
+        <label for="animal-personality">性格</label>
+        <input id="animal-personality" [value]="f.personality" maxlength="500" placeholder="例如：親人、活潑"
+          (input)="update('personality', $event)" />
+        <p class="field-error">{{ e.personality }}</p>
+
+        <label for="animal-breed">品種</label>
+        <input id="animal-breed" [value]="f.breed" maxlength="100" (input)="update('breed', $event)" />
+        <p class="field-error">{{ e.breed }}</p>
+
+        <label for="animal-age">年齡</label>
+        <input id="animal-age" [value]="f.age" maxlength="50" placeholder="例如：約 2 歲" (input)="update('age', $event)" />
+        <p class="field-error">{{ e.age }}</p>
+
+        <label for="animal-gender">性別</label>
+        <select id="animal-gender" (change)="update('gender', $event)">
+          <option value="" [selected]="!f.gender">未提供</option>
+          <option value="男生" [selected]="f.gender === '男生'">男生</option>
+          <option value="女生" [selected]="f.gender === '女生'">女生</option>
+        </select>
+        <p class="field-error">{{ e.gender }}</p>
+
+        <label for="animal-neutered">是否結紮</label>
+        <select id="animal-neutered" (change)="update('neutered', $event)">
+          <option value="" [selected]="f.neutered === ''">未提供</option>
+          <option value="true" [selected]="f.neutered === 'true'">已結紮</option>
+          <option value="false" [selected]="f.neutered === 'false'">未結紮</option>
+        </select>
+        <p class="field-error">{{ e.neutered }}</p>
+
+        <label for="animal-vaccine_status">疫苗狀況</label>
+        <input id="animal-vaccine_status" [value]="f.vaccine_status" maxlength="500" (input)="update('vaccine_status', $event)" />
+        <p class="field-error">{{ e.vaccine_status }}</p>
+
+        <label for="animal-description">個性描述</label>
+        <textarea id="animal-description" rows="4" maxlength="2000" [value]="f.description"
+          (input)="update('description', $event)"></textarea>
+        <p class="field-error">{{ e.description }}</p>
+      </fieldset>
+
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary" [disabled]="saving() || uploading()">
+          {{ saving() ? '儲存中…' : '儲存' }}
+        </button>
+        <a routerLink="/admin/animals">取消</a>
+      </div>
+      <p class="admin-message" role="status">{{ message() }}</p>
+    </form>
+  }
+}

@@ -17,7 +17,7 @@ function validate(input) {
     .map(([key]) => [key, missing(input[key]) ? 'required' : 'invalid']));
 }
 
-function registerHomeSettingsRoutes(app, db) {
+function registerHomeSettingsRoutes(app, db, animalColumns) {
   const requireRole = (role, handler) => authRoute(async (req, res) => {
     res.set('Cache-Control', 'no-store');
     const user = await currentUser(req, db);
@@ -64,10 +64,10 @@ function registerHomeSettingsRoutes(app, db) {
     const settings = await readSettings(userId);
     if (!settings) return res.status(409).json({ code: 'home_settings_required' });
     const { rows: data } = await db.query(`
-      SELECT id, name, species, monthly_cost FROM animals
+      SELECT ${animalColumns} FROM animals
       WHERE status = 'available' AND monthly_cost <= $1
       ORDER BY monthly_cost, id`, [settings.monthlyBudget]);
-    return res.json({ monthlyBudget: settings.monthlyBudget, data });
+    return res.json({ monthlyBudget: settings.monthlyBudget, count: data.length, data });
   }));
 }
 

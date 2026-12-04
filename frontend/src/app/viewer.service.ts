@@ -2,9 +2,11 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, computed, inject, signal } from '@angular/core';
 import type { Viewer } from './animal.model';
 
-interface UserSession {
+export interface UserSession {
+  id: string;
   email: string;
   role: 'member' | 'admin';
+  isSystemAdmin: boolean;
 }
 
 @Injectable({ providedIn: 'root' })
