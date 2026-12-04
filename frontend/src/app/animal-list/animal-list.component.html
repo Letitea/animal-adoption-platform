@@ -1,0 +1,52 @@
+<section class="hero">
+  <span class="hero-tag">以領養代替購買</span>
+  <h1>為每一隻等待中的毛孩，找到溫暖的家</h1>
+  <p>
+    每一隻毛孩都有自己的個性與照顧需求。在這裡查看牠們的健康狀況、個性描述與每月預估花費，
+    找到最適合你生活步調的家人。
+  </p>
+</section>
+
+<section>
+  <div class="section-header">
+    <h2>認識毛孩</h2>
+    @if (!loading() && !errorMessage()) {
+      <span class="count-badge">共 {{ animals().length }} 位夥伴</span>
+    }
+  </div>
+
+  @if (loading()) {
+    <div class="state-box">正在載入毛孩資料...</div>
+  } @else if (errorMessage()) {
+    <div class="state-box state-error">{{ errorMessage() }}</div>
+  } @else if (animals().length === 0) {
+    <div class="state-box">目前沒有毛孩資料。</div>
+  } @else {
+    <div class="animals-grid">
+      @for (animal of animals(); track animal.id) {
+        <a class="animal-card" [routerLink]="['/animals', animal.id]">
+          <img
+            class="card-photo"
+            [src]="photoOf(animal)"
+            [alt]="animal.name + ' 的照片'"
+            loading="lazy"
+            (error)="useDefaultPhoto($event)"
+          />
+          <div class="card-body">
+            <div class="card-title">
+              <h3>{{ animal.name }}</h3>
+              @if (animal.status === 'adopted') {
+                <span class="status-badge adopted">已找到家</span>
+              } @else {
+                <span class="status-badge">開放領養</span>
+              }
+            </div>
+            <p class="animal-meta">
+              {{ animal.species }} · {{ displayValue(animal.age) }}
+            </p>
+          </div>
+        </a>
+      }
+    </div>
+  }
+</section>

@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" role="img" aria-label="豆豆的插畫">
+  <rect width="400" height="400" fill="#fde7c8"/>
+  <circle cx="330" cy="70" r="36" fill="#fff3e0"/>
+  <!-- 身體 -->
+  <ellipse cx="200" cy="330" rx="110" ry="70" fill="#c8894f"/>
+  <ellipse cx="200" cy="345" rx="60" ry="45" fill="#f6e3c8"/>
+  <!-- 耳朵 -->
+  <ellipse cx="115" cy="165" rx="38" ry="70" fill="#8a5a33" transform="rotate(20 115 165)"/>
+  <ellipse cx="285" cy="165" rx="38" ry="70" fill="#8a5a33" transform="rotate(-20 285 165)"/>
+  <!-- 頭 -->
+  <ellipse cx="200" cy="200" rx="100" ry="92" fill="#c8894f"/>
+  <ellipse cx="200" cy="240" rx="58" ry="44" fill="#f6e3c8"/>
+  <!-- 眼睛 -->
+  <circle cx="160" cy="188" r="12" fill="#2c241e"/>
+  <circle cx="240" cy="188" r="12" fill="#2c241e"/>
+  <circle cx="164" cy="184" r="4" fill="#ffffff"/>
+  <circle cx="244" cy="184" r="4" fill="#ffffff"/>
+  <!-- 鼻子與嘴 -->
+  <ellipse cx="200" cy="222" rx="16" ry="11" fill="#2c241e"/>
+  <path d="M200 233 v12 M200 245 q-14 12 -26 2 M200 245 q14 12 26 2" stroke="#2c241e" stroke-width="4" fill="none" stroke-linecap="round"/>
+  <ellipse cx="200" cy="262" rx="9" ry="8" fill="#e8737a"/>
+  <!-- 腮紅 -->
+  <ellipse cx="135" cy="228" rx="16" ry="9" fill="#f2a08a" opacity="0.6"/>
+  <ellipse cx="265" cy="228" rx="16" ry="9" fill="#f2a08a" opacity="0.6"/>
+  <!-- 項圈 -->
+  <path d="M130 285 q70 30 140 0" stroke="#e67e22" stroke-width="12" fill="none" stroke-linecap="round"/>
+  <circle cx="200" cy="303" r="10" fill="#f4c542"/>
+</svg>

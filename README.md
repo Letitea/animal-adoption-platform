@@ -84,12 +84,39 @@ docker compose up --build
 當終端機看到 `animal-adoption-backend` 顯示 `Backend API listening on http://0.0.0.0:3000` 且前端也啟動完成後，打開瀏覽器確認：
 
 1. **前端首頁**：[http://localhost:4200](http://localhost:4200)
-   - 右上角狀態列應顯示綠色的 **「PostgreSQL 已連線」**。
-   - 頁面下方會顯示 4 隻預設的待領養毛孩卡片（豆漿、阿財、橘子、麻糬）。
+   - 頁面下方會顯示 5 隻預設毛孩卡片（豆豆、阿福、豆漿、阿財、麻糬）；阿福已被領養，卡片標示「已找到家」。已下架的橘子不會出現在清單中。
+   - 點任一張卡片會進到 `/animals/:id` 詳細頁，顯示照片、名字、種類、性別、年齡、體型、是否結紮、疫苗狀況、個性描述、每月預估花費共 10 個欄位；收容所沒提供的欄位會顯示「收容所尚未提供」（可看麻糬）。
 2. **後端健康檢查 API**：[http://localhost:3000/api/health](http://localhost:3000/api/health)
    - 回傳 `"status": "ok"` 與 `"database": "connected"`。
-3. **動物列表 API**：[http://localhost:3000/api/animals](http://localhost:3000/api/animals)
-   - 回傳 PostgreSQL `animals` 資料表的 JSON 資料。
+3. **動物 API**：
+
+   | 方法與路徑 | 說明 |
+   | --- | --- |
+   | `GET /api/health` | 健康檢查（含資料庫連線狀態） |
+   | `GET /api/animals` | 動物清單 `{ count, data }`，不含已下架（`removed`）的動物 |
+   | `GET /api/animals/:id` | 單隻動物 `{ data }`；編號不是正整數、不存在或已下架都回 `404 { "error": "ANIMAL_NOT_FOUND" }` |
+
+> 既有資料庫請依下方「既有資料庫升級」步驟套用 migration，以保留原本的動物與會員資料。
+
+### 暫時的登入／測驗狀態（開發用）
+
+詳細頁透過登入工作階段判斷訪客或會員。衛教測驗功能完成前，可在登入後從瀏覽器 DevTools Console 切換測驗狀態，再重新整理頁面。
+
+```js
+localStorage.removeItem('quiz_passed');           // 已登入、未通過測驗 → 「先完成衛教測驗」
+localStorage.setItem('quiz_passed', 'true');      // 已登入且通過測驗 → 「申請領養」
+```
+
+切換後重新整理頁面即可。`/login`、`/quiz`、`/animals/:id/apply` 目前是「開發中」佔位頁。
+
+### 執行測試
+
+需要本機安裝 Node.js 24：
+
+```bash
+cd backend && npm install && npm test    # API 測試（node:test + supertest，不需要資料庫）
+cd frontend && npm install && npm test   # 詳細頁顯示邏輯的單元測試
+```
 
 ---
 
@@ -112,16 +139,25 @@ docker compose up --build
 animal-adoption-platform/
 ├── backend/                  # Node.js + Express 後端 API
 │   ├── src/
+│   │   ├── app.js            # createApp(db)：所有 API 路由 (/api/health, /api/animals, /api/animals/:id)
 │   │   ├── db.js             # PostgreSQL 連線池設定
-│   │   └── index.js          # API 路由 (/api/health, /api/animals)
+│   │   └── index.js          # 啟動伺服器（listen 與關機處理）
+│   ├── test/
+│   │   └── animals.test.js   # API 測試（注入假的 db）
 │   ├── Dockerfile
 │   └── package.json
 ├── database/
 │   └── init.sql              # PostgreSQL 初始化建表與預設測試資料
 ├── frontend/                 # Angular 22 前端專案
 │   ├── src/app/
-│   │   ├── app.component.*   # 首頁畫面與 API 串接邏輯
-│   │   └── app.config.ts     # HttpClient 設定
+│   │   ├── app.component.*   # 外殼：導覽列、路由頁面、頁尾
+│   │   ├── app.routes.ts     # 路由：/、/animals/:id
+│   │   ├── app.config.ts     # HttpClient 與 Router 設定
+│   │   ├── animal.model.ts   # 動物資料型別
+│   │   ├── viewer.service.ts # 登入工作階段與瀏覽者身分
+│   │   ├── animal-list/      # 首頁毛孩清單
+│   │   └── animal-detail/    # 毛孩詳細頁與顯示邏輯（含單元測試）
+│   ├── src/assets/animals/   # 毛孩照片與預設圖
 │   ├── Dockerfile            # 多階段建置並交由 Nginx 提供服務
 │   ├── nginx.conf            # 前端靜態檔與 /api/ 反向代理設定
 │   ├── proxy.conf.json       # 本機開發用的 API proxy 設定
@@ -139,20 +175,16 @@ animal-adoption-platform/
    → 請確認電腦上的 **Docker Desktop** 已經開啟並完成啟動（左下角顯示綠燈）。
 2. **出現 `port is already allocated`（Port 4200 / 3000 / 5432 已被佔用）**  
    → 表示電腦上已有其他程式佔用了該 Port。可先執行 `cp .env.example .env`（或 `Copy-Item .env.example .env`），修改 `.env` 裡的 `FRONTEND_PORT`、`BACKEND_PORT` 或 `POSTGRES_PORT` 後再重新 `docker compose up -d`。
-3. **既有資料庫需要升級會員與登入功能**
-   → 新的 volume 會自動執行 migration。已有 volume 時，在專案根目錄執行下列命令套用同一份 SQL，保留原有資料。
 
-   ```sh
-   docker compose exec -T db sh -c 'psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB"' < database/migrations/001_create_users.sql
-   docker compose exec -T db sh -c 'psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB"' < database/migrations/002_add_auth.sql
-   ```
+## 既有資料庫升級
 
-   PowerShell 用法如下。
+新 volume 會自動套用 SQL。已有 volume 時，在專案根目錄依序執行下列命令。資料庫升級成功後，再重建前後端。
 
-   ```powershell
-   Get-Content -Raw database/migrations/001_create_users.sql | docker compose exec -T db sh -c 'psql -v ON_ERROR_STOP=1 -U $POSTGRES_USER -d $POSTGRES_DB'
-   Get-Content -Raw database/migrations/002_add_auth.sql | docker compose exec -T db sh -c 'psql -v ON_ERROR_STOP=1 -U $POSTGRES_USER -d $POSTGRES_DB'
-   ```
+```sh
+docker compose up -d --wait db
+docker compose exec -T db sh -c 'psql -v ON_ERROR_STOP=1 -U $POSTGRES_USER -d $POSTGRES_DB -f /docker-entrypoint-initdb.d/01-users.sql -f /docker-entrypoint-initdb.d/02-auth.sql -f /docker-entrypoint-initdb.d/03-animals.sql'
+docker compose up -d --build
+```
 
 ## 會員入口與管理員建置
 

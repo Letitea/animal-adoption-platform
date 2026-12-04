@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" role="img" aria-label="尚無照片">
+  <rect width="400" height="400" fill="#f3efe8"/>
+  <g fill="#d9cbb8">
+    <ellipse cx="200" cy="232" rx="58" ry="50"/>
+    <ellipse cx="128" cy="170" rx="24" ry="32" transform="rotate(-20 128 170)"/>
+    <ellipse cx="170" cy="128" rx="24" ry="33" transform="rotate(-6 170 128)"/>
+    <ellipse cx="230" cy="128" rx="24" ry="33" transform="rotate(6 230 128)"/>
+    <ellipse cx="272" cy="170" rx="24" ry="32" transform="rotate(20 272 170)"/>
+  </g>
+  <text x="200" y="330" text-anchor="middle" font-family="sans-serif" font-size="24" fill="#a0917f">尚無照片</text>
+</svg>
