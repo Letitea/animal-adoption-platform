@@ -96,15 +96,14 @@ docker compose up --build
    | `GET /api/animals` | 動物清單 `{ count, data }`，不含已下架（`removed`）的動物 |
    | `GET /api/animals/:id` | 單隻動物 `{ data }`；編號不是正整數、不存在或已下架都回 `404 { "error": "ANIMAL_NOT_FOUND" }` |
 
-> ⚠️ **資料表結構有更新**（新增體型、結紮、疫苗、照片、每月花費等欄位）。如果你之前已經啟動過，請先執行 `docker compose down -v` 清除舊的資料庫 volume，再 `docker compose up --build`，`init.sql` 才會重新執行。
+> 既有資料庫請依下方「既有資料庫升級」步驟套用 migration，以保留原本的動物與會員資料。
 
 ### 暫時的登入／測驗狀態（開發用）
 
-登入與衛教測驗功能尚未完成，詳細頁的申請按鈕暫時依瀏覽器 localStorage 判斷身分（`frontend/src/app/viewer.service.ts`）。可在瀏覽器 DevTools Console 切換：
+詳細頁透過登入工作階段判斷訪客或會員。衛教測驗功能完成前，可在登入後從瀏覽器 DevTools Console 切換測驗狀態，再重新整理頁面。
 
 ```js
-localStorage.removeItem('auth_token');            // 訪客 → 「登入後申請」
-localStorage.setItem('auth_token', 'dev');        // 已登入、未通過測驗 → 「先完成衛教測驗」
+localStorage.removeItem('quiz_passed');           // 已登入、未通過測驗 → 「先完成衛教測驗」
 localStorage.setItem('quiz_passed', 'true');      // 已登入且通過測驗 → 「申請領養」
 ```
 
@@ -155,7 +154,7 @@ animal-adoption-platform/
 │   │   ├── app.routes.ts     # 路由：/、/animals/:id
 │   │   ├── app.config.ts     # HttpClient 與 Router 設定
 │   │   ├── animal.model.ts   # 動物資料型別
-│   │   ├── viewer.service.ts # 瀏覽者身分（暫時從 localStorage 讀）
+│   │   ├── viewer.service.ts # 登入工作階段與瀏覽者身分
 │   │   ├── animal-list/      # 首頁毛孩清單
 │   │   └── animal-detail/    # 毛孩詳細頁與顯示邏輯（含單元測試）
 │   ├── src/assets/animals/   # 毛孩照片與預設圖
@@ -176,5 +175,25 @@ animal-adoption-platform/
    → 請確認電腦上的 **Docker Desktop** 已經開啟並完成啟動（左下角顯示綠燈）。
 2. **出現 `port is already allocated`（Port 4200 / 3000 / 5432 已被佔用）**  
    → 表示電腦上已有其他程式佔用了該 Port。可先執行 `cp .env.example .env`（或 `Copy-Item .env.example .env`），修改 `.env` 裡的 `FRONTEND_PORT`、`BACKEND_PORT` 或 `POSTGRES_PORT` 後再重新 `docker compose up -d`。
-3. **修改了 `database/init.sql` 但資料庫內容沒更新**  
-   → PostgreSQL 的 `init.sql` 只會在**第一次建立資料庫 volume** 時執行。請先執行 `docker compose down -v` 清除舊的 volume，再重新 `docker compose up --build`。
+
+## 既有資料庫升級
+
+新 volume 會自動套用 SQL。已有 volume 時，在專案根目錄依序執行下列命令。資料庫升級成功後，再重建前後端。
+
+```sh
+docker compose up -d --wait db
+docker compose exec -T db sh -c 'psql -v ON_ERROR_STOP=1 -U $POSTGRES_USER -d $POSTGRES_DB -f /docker-entrypoint-initdb.d/01-users.sql -f /docker-entrypoint-initdb.d/02-auth.sql -f /docker-entrypoint-initdb.d/03-animals.sql'
+docker compose up -d --build
+```
+
+## 會員入口與管理員建置
+
+首頁提供 `/register` 和 `/login`。一般會員登入後會進入 `/home-settings`，管理員登入後會進入 `/admin`。
+
+由組內操作人員在可信任的終端預建管理員。以下 PowerShell 命令會隱藏密碼輸入，並透過標準輸入傳給容器。
+
+```powershell
+$adminPassword = Read-Host '管理員密碼' -AsSecureString
+[System.Net.NetworkCredential]::new('', $adminPassword).Password | docker compose exec -T backend node src/create-admin.js admin@example.com
+Remove-Variable adminPassword
+```

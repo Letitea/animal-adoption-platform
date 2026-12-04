@@ -1,3 +1,4 @@
+@let account = viewer.session();
 <div class="page">
   <header class="navbar">
     <div class="container navbar-inner">
@@ -8,6 +9,26 @@
           <span class="brand-subtitle">動物領養平台</span>
         </div>
       </a>
+      <nav class="account-nav" aria-label="會員入口">
+        @if (account === 'checking') {
+          <span role="status">確認登入狀態中…</span>
+        } @else if (account === 'error') {
+          <button class="account-action" type="button" (click)="viewer.loadSession()">重試登入狀態</button>
+        } @else if (account === 'guest') {
+          <a class="account-action" routerLink="/login" routerLinkActive="current" ariaCurrentWhenActive="page">登入</a>
+          <a class="account-action account-primary" routerLink="/register" routerLinkActive="current" ariaCurrentWhenActive="page">註冊</a>
+        } @else {
+          @if (account.role === 'admin') {
+            <a class="account-action" routerLink="/admin" routerLinkActive="current" ariaCurrentWhenActive="page">管理員頁面</a>
+          } @else {
+            <a class="account-action" routerLink="/home-settings" routerLinkActive="current" ariaCurrentWhenActive="page">居家環境設定</a>
+          }
+          <button class="account-action" type="button" (click)="signOut()" [disabled]="signingOut()">
+            {{ signingOut() ? '登出中…' : '登出' }}
+          </button>
+        }
+        @if (signOutError()) { <span class="field-error" role="alert">{{ signOutError() }}</span> }
+      </nav>
     </div>
   </header>
 

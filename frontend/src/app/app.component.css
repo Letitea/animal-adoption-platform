@@ -59,3 +59,47 @@
   font-size: 0.85rem;
   color: #7a6b5d;
 }
+
+.account-nav {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-inline-start: auto;
+}
+
+.account-action {
+  border: 0;
+  padding: 7px 12px;
+  background: none;
+  color: #654224;
+  font: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.account-primary {
+  border-radius: 8px;
+  background: #2c241e;
+  color: #fff;
+}
+
+.account-action:disabled { opacity: 0.65; cursor: wait; }
+
+.account-action:hover,
+.account-action.current {
+  text-decoration: underline;
+}
+
+.field-error {
+  color: #a62b2b;
+}
+
+@media (max-width: 640px) {
+  .navbar-inner {
+    flex-wrap: wrap;
+    padding-block: 10px;
+    gap: 8px;
+  }
+}
