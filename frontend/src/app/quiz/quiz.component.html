@@ -1,0 +1,155 @@
+@let account = viewer.session();
+
+<section class="quiz-page">
+  <a class="back-link" routerLink="/">← 回毛孩清單</a>
+
+  <!-- 最上方提示：未通過需 3 天後才能重考 -->
+  @if (inCooldown() && !passed()) {
+    <div class="cooldown-banner" role="alert">
+      <strong>沒通過 3 天才能重考：</strong>
+      您上次衛教快問快答未通過，需等待 3 天後才能再次作答
+      @if (retryAtFormatted()) {
+        （可重考時間：{{ retryAtFormatted() }}）
+      }
+    </div>
+  }
+
+  <header class="quiz-header">
+    <h1>領養前衛教快問快答</h1>
+    <p class="quiz-subtitle">
+      共 10 題（是非或選擇題），答對 <strong>8 題（含）以上</strong> 才算通過；通過後即可申請領養毛孩。
+    </p>
+  </header>
+
+  @if (account === 'checking' || loadingStatus()) {
+    <div class="state-box" role="status">正在載入測驗資訊...</div>
+  } @else if (account === 'guest') {
+    <div class="state-box">
+      <p>請先登入會員，再進行領養前衛教快問快答。</p>
+      <a class="btn btn-primary" routerLink="/login" [queryParams]="{ returnUrl: '/quiz' }">前往登入</a>
+    </div>
+  } @else if (statusError()) {
+    <div class="state-box state-error">
+      <p>{{ statusError() }}</p>
+      <button type="button" class="btn" (click)="loadStatus()">重試</button>
+    </div>
+  } @else if (passed()) {
+    <div class="result-card result-pass">
+      <span class="result-badge">已通過</span>
+      <h2>恭喜您已通過衛教測驗！</h2>
+      @if (lastResult(); as res) {
+        <p>本次成績：答對 {{ res.score }} / {{ res.totalQuestions }} 題</p>
+      }
+      <p>您的通過紀錄已保存，現在可以前往毛孩詳細頁點擊「申請領養」。</p>
+      <a class="btn btn-primary" routerLink="/">前往瀏覽待領養毛孩</a>
+    </div>
+  } @else if (activeAttempt(); as attempt) {
+    <div class="attempt-bar">
+      <span>
+        測驗類別：<strong>{{ attempt.species === 'cat' ? '🐱 貓咪' : '🐶 狗狗' }}（含通用題）</strong>
+      </span>
+      <span>進度：{{ answeredCount() }} / {{ attempt.questions.length }} 題</span>
+    </div>
+
+    <div class="questions-list">
+      @for (q of attempt.questions; track q.questionId; let idx = $index) {
+        <fieldset class="question-card">
+          <legend class="question-title">
+            <span class="q-num">第 {{ idx + 1 }} 題</span>
+            <span class="q-tag">{{ formatSpecies(q.species) }}</span>
+            <span class="q-tag">{{ q.questionType === 'boolean' ? '是非題' : '選擇題' }}</span>
+          </legend>
+          <p class="question-prompt">{{ q.prompt }}</p>
+          <div class="options-list">
+            @for (opt of q.options; track opt.key) {
+              <label
+                class="option-item"
+                [class.selected]="answers()[q.questionId] === opt.key"
+              >
+                <input
+                  type="radio"
+                  [name]="'q-' + q.questionId"
+                  [value]="opt.key"
+                  [checked]="answers()[q.questionId] === opt.key"
+                  (change)="selectAnswer(q.questionId, opt.key)"
+                />
+                <span>{{ formatOption(q.options, opt.key) }}</span>
+              </label>
+            }
+          </div>
+        </fieldset>
+      }
+    </div>
+
+    @if (actionError()) {
+      <p class="form-error" role="alert">{{ actionError() }}</p>
+    }
+
+    <div class="submit-row">
+      <button
+        type="button"
+        class="btn btn-primary"
+        [disabled]="submitting()"
+        (click)="submitQuiz()"
+      >
+        {{ submitting() ? '評分中...' : '送出測驗' }}
+      </button>
+    </div>
+  } @else {
+    <div class="species-picker">
+      <h2>選擇您想了解的毛孩類別開始測驗</h2>
+      <p>系統會依您選擇的類別，從題庫隨機抽出 10 題（該類別＋通用題目）。進入測驗後題目即固定。</p>
+
+      @if (actionError()) {
+        <p class="form-error" role="alert">{{ actionError() }}</p>
+      }
+
+      <div class="species-buttons">
+        <button
+          type="button"
+          class="species-btn"
+          [disabled]="starting() || inCooldown()"
+          (click)="startQuiz('cat')"
+        >
+          <span class="species-emoji" aria-hidden="true">🐱</span>
+          <strong>貓咪領養測驗</strong>
+          <span>隨機 10 題（貓咪＋通用題）</span>
+        </button>
+
+        <button
+          type="button"
+          class="species-btn"
+          [disabled]="starting() || inCooldown()"
+          (click)="startQuiz('dog')"
+        >
+          <span class="species-emoji" aria-hidden="true">🐶</span>
+          <strong>狗狗領養測驗</strong>
+          <span>隨機 10 題（狗狗＋通用題）</span>
+        </button>
+      </div>
+    </div>
+
+    @if (lastResult(); as res) {
+      @if (!res.passed) {
+        <div class="result-card result-fail">
+          <span class="result-badge fail">未通過</span>
+          <h2>本次答對 {{ res.score }} / {{ res.totalQuestions }} 題（需答對 8 題以上）</h2>
+          <p>請檢視以下答錯的題目與正確答案，3 天後即可再次挑戰：</p>
+
+          <div class="wrong-list">
+            @for (w of res.wrongQuestions; track w.questionId; let idx = $index) {
+              <article class="wrong-item">
+                <p class="wrong-prompt">{{ idx + 1 }}. {{ w.prompt }}</p>
+                <p class="wrong-yours">您的作答：{{ formatOption(w.options, w.selectedAnswer) }}</p>
+                <p class="wrong-correct">正確答案：{{ formatOption(w.options, w.correctAnswer) }}</p>
+                @if (w.explanation) {
+                  <p class="wrong-exp">說明：{{ w.explanation }}</p>
+                }
+              </article>
+            }
+          </div>
+        </div>
+      }
+    }
+  }
+</section>

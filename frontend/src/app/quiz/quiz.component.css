@@ -1,0 +1,265 @@
+.quiz-page {
+  max-width: 820px;
+  margin: 0 auto;
+}
+
+.back-link {
+  display: inline-block;
+  margin-bottom: 16px;
+  color: #7a6b5d;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.back-link:hover {
+  color: #2c241e;
+}
+
+.cooldown-banner {
+  background-color: #fdecec;
+  border: 1px solid #f2b4b4;
+  color: #9b1c1c;
+  padding: 14px 18px;
+  border-radius: 12px;
+  margin-bottom: 20px;
+  font-size: 0.95rem;
+}
+
+.quiz-header {
+  margin-bottom: 24px;
+}
+
+.quiz-header h1 {
+  margin: 0 0 8px;
+  font-size: 1.75rem;
+}
+
+.quiz-subtitle {
+  margin: 0;
+  color: #5c4d40;
+}
+
+.state-box,
+.species-picker,
+.result-card {
+  background: #ffffff;
+  border: 1px solid #efe6d8;
+  border-radius: 16px;
+  padding: 28px;
+  margin-bottom: 24px;
+}
+
+.state-error {
+  border-color: #f5c2c2;
+  background-color: #fff6f6;
+  color: #a62b2b;
+}
+
+.species-picker h2 {
+  margin: 0 0 8px;
+  font-size: 1.25rem;
+}
+
+.species-picker > p {
+  margin: 0 0 20px;
+  color: #5c4d40;
+}
+
+.species-buttons {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 16px;
+}
+
+.species-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 24px 16px;
+  border-radius: 14px;
+  border: 2px solid #efe6d8;
+  background: #fdfaf5;
+  cursor: pointer;
+  color: #2c241e;
+  transition: border-color 0.2s ease, transform 0.15s ease;
+}
+
+.species-btn:hover:not(:disabled) {
+  border-color: #e67e22;
+  transform: translateY(-2px);
+}
+
+.species-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.species-emoji {
+  font-size: 2.2rem;
+}
+
+.attempt-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  background: #fff3e0;
+  border: 1px solid #f4d7b0;
+  padding: 12px 18px;
+  border-radius: 12px;
+  margin-bottom: 20px;
+}
+
+.questions-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.question-card {
+  background: #ffffff;
+  border: 1px solid #efe6d8;
+  border-radius: 14px;
+  padding: 20px;
+  margin: 0;
+}
+
+.question-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 6px;
+  font-weight: 700;
+}
+
+.q-num {
+  color: #2c241e;
+}
+
+.q-tag {
+  font-size: 0.78rem;
+  font-weight: 600;
+  background: #f3efe8;
+  color: #5c4d40;
+  padding: 2px 10px;
+  border-radius: 999px;
+}
+
+.question-prompt {
+  margin: 10px 0 14px;
+  font-weight: 600;
+  color: #2c241e;
+}
+
+.options-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.option-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border: 1px solid #e6dccf;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.option-item.selected {
+  border-color: #e67e22;
+  background: #fff8ee;
+}
+
+.form-error {
+  color: #a62b2b;
+  background: #fdecec;
+  border: 1px solid #f5c2c2;
+  padding: 10px 14px;
+  border-radius: 10px;
+  margin-top: 16px;
+  font-weight: 600;
+}
+
+.submit-row {
+  margin-top: 20px;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.btn {
+  display: inline-block;
+  padding: 10px 20px;
+  border-radius: 10px;
+  border: 1px solid #d9cbb8;
+  background: #ffffff;
+  color: #2c241e;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.btn-primary {
+  background: #2c241e;
+  border-color: #2c241e;
+  color: #ffffff;
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: #46392f;
+}
+
+.result-badge {
+  display: inline-block;
+  background: #e7f6ec;
+  color: #1f6f43;
+  font-size: 0.85rem;
+  font-weight: 700;
+  padding: 4px 12px;
+  border-radius: 999px;
+  margin-bottom: 10px;
+}
+
+.result-badge.fail {
+  background: #fdecec;
+  color: #a62b2b;
+}
+
+.wrong-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.wrong-item {
+  background: #fdfaf5;
+  border: 1px solid #efe6d8;
+  border-radius: 12px;
+  padding: 14px 16px;
+}
+
+.wrong-prompt {
+  margin: 0 0 6px;
+  font-weight: 700;
+}
+
+.wrong-yours {
+  margin: 0 0 4px;
+  color: #a62b2b;
+}
+
+.wrong-correct {
+  margin: 0 0 4px;
+  color: #1f6f43;
+  font-weight: 600;
+}
+
+.wrong-exp {
+  margin: 4px 0 0;
+  font-size: 0.9rem;
+  color: #5c4d40;
+}

@@ -21,7 +21,8 @@ async function currentUser(req, db) {
   const token = sessionToken(req);
   if (!token) return null;
   const { rows } = await db.query(
-    `SELECT users.id, users.email, users.display_name AS "displayName", users.role
+    `SELECT users.id, users.email, users.display_name AS "displayName", users.role,
+            users.quiz_passed AS "quizPassed", users.quiz_next_retry_at AS "quizNextRetryAt"
      FROM user_sessions JOIN users ON users.id = user_sessions.user_id
      WHERE token_hash = $1 AND expires_at > NOW()`, [digest(token)]
   );
@@ -106,4 +107,4 @@ function registerAuthRoutes(app, db) {
   }));
 }
 
-module.exports = { registerAuthRoutes };
+module.exports = { registerAuthRoutes, currentUser };

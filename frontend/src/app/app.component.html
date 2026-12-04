@@ -21,6 +21,7 @@
           @if (account.role === 'admin') {
             <a class="account-action" routerLink="/admin" routerLinkActive="current" ariaCurrentWhenActive="page">管理員頁面</a>
           } @else {
+            <a class="account-action" routerLink="/quiz" routerLinkActive="current" ariaCurrentWhenActive="page">衛教測驗</a>
             <a class="account-action" routerLink="/home-settings" routerLinkActive="current" ariaCurrentWhenActive="page">居家環境設定</a>
           }
           <button class="account-action" type="button" (click)="signOut()" [disabled]="signingOut()">

@@ -2,9 +2,13 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, computed, inject, signal } from '@angular/core';
 import type { Viewer } from './animal.model';
 
-interface UserSession {
+export interface UserSession {
+  id: number;
   email: string;
+  displayName?: string;
   role: 'member' | 'admin';
+  quizPassed: boolean;
+  quizNextRetryAt: string | null;
 }
 
 @Injectable({ providedIn: 'root' })
@@ -12,12 +16,9 @@ export class ViewerService {
   private readonly http = inject(HttpClient);
   readonly session = signal<UserSession | 'checking' | 'guest' | 'error'>('checking');
   readonly viewer = computed<Viewer>(() => {
-    if (typeof this.session() === 'string') return 'guest';
-    try {
-      return localStorage.getItem('quiz_passed') === 'true' ? 'passed' : 'member';
-    } catch {
-      return 'member';
-    }
+    const current = this.session();
+    if (typeof current === 'string') return 'guest';
+    return current.quizPassed ? 'passed' : 'member';
   });
 
   loadSession(): void {
@@ -26,5 +27,12 @@ export class ViewerService {
       next: (user) => this.session.set(user),
       error: ({ status }) => this.session.set(status === 401 ? 'guest' : 'error'),
     });
+  }
+
+  markQuizPassed(): void {
+    const current = this.session();
+    if (typeof current !== 'string') {
+      this.session.set({ ...current, quizPassed: true, quizNextRetryAt: null });
+    }
   }
 }

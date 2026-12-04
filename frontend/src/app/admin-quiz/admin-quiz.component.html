@@ -1,0 +1,166 @@
+<section class="admin-quiz" aria-labelledby="quiz-bank-heading">
+  <div class="section-top">
+    <div>
+      <h2 id="quiz-bank-heading">衛教快問快答題庫管理</h2>
+      <p class="pool-info">
+        貓咪可抽題數（貓咪＋通用）：<strong>{{ catPoolCount() }}</strong> 題 ｜
+        狗狗可抽題數（狗狗＋通用）：<strong>{{ dogPoolCount() }}</strong> 題
+        @if (catPoolCount() < 10 || dogPoolCount() < 10) {
+          <span class="pool-warn">（各類別＋通用題目至少需 10 題才能出題）</span>
+        }
+      </p>
+    </div>
+  </div>
+
+  <form class="question-form" (submit)="saveQuestion($event)">
+    <h3>{{ editingId() ? '編輯題目 #' + editingId() : '新增衛教題目' }}</h3>
+
+    <div class="form-row">
+      <label>
+        適用類別
+        <select [ngModel]="formSpecies()" (ngModelChange)="formSpecies.set($event)" name="species">
+          <option value="cat">貓咪專屬</option>
+          <option value="dog">狗狗專屬</option>
+          <option value="general">通用題目（貓狗皆會抽到）</option>
+        </select>
+      </label>
+
+      <label>
+        題型
+        <select [ngModel]="formType()" (ngModelChange)="onTypeChange($event)" name="questionType">
+          <option value="choice">選擇題（A / B / C / D）</option>
+          <option value="boolean">是非題（是 / 否）</option>
+        </select>
+      </label>
+    </div>
+
+    <label class="full-width">
+      題目內容
+      <textarea
+        rows="2"
+        [ngModel]="formPrompt()"
+        (ngModelChange)="formPrompt.set($event)"
+        name="prompt"
+        placeholder="請輸入收容所確認後的衛教題目..."
+        required
+      ></textarea>
+    </label>
+
+    @if (formType() === 'boolean') {
+      <label>
+        正確答案
+        <select [ngModel]="formCorrectAnswer()" (ngModelChange)="formCorrectAnswer.set($event)" name="correctBool">
+          <option value="true">是</option>
+          <option value="false">否</option>
+        </select>
+      </label>
+    } @else {
+      <div class="choices-grid">
+        <label>
+          選項 A
+          <input type="text" [ngModel]="formOptionA()" (ngModelChange)="formOptionA.set($event)" name="optA" required />
+        </label>
+        <label>
+          選項 B
+          <input type="text" [ngModel]="formOptionB()" (ngModelChange)="formOptionB.set($event)" name="optB" required />
+        </label>
+        <label>
+          選項 C
+          <input type="text" [ngModel]="formOptionC()" (ngModelChange)="formOptionC.set($event)" name="optC" required />
+        </label>
+        <label>
+          選項 D
+          <input type="text" [ngModel]="formOptionD()" (ngModelChange)="formOptionD.set($event)" name="optD" required />
+        </label>
+      </div>
+
+      <label>
+        正確答案
+        <select [ngModel]="formCorrectAnswer()" (ngModelChange)="formCorrectAnswer.set($event)" name="correctChoice">
+          <option value="A">A</option>
+          <option value="B">B</option>
+          <option value="C">C</option>
+          <option value="D">D</option>
+        </select>
+      </label>
+    }
+
+    <label class="full-width">
+      題目解析（選填，答錯時顯示給領養人）
+      <input
+        type="text"
+        [ngModel]="formExplanation()"
+        (ngModelChange)="formExplanation.set($event)"
+        name="explanation"
+        placeholder="例如：巧克力中的可可鹼對貓狗有毒"
+      />
+    </label>
+
+    @if (formError()) {
+      <p class="msg-error" role="alert">{{ formError() }}</p>
+    }
+    @if (formMessage()) {
+      <p class="msg-ok" role="status">{{ formMessage() }}</p>
+    }
+
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary" [disabled]="saving()">
+        {{ saving() ? '儲存中...' : editingId() ? '儲存修改' : '新增題目' }}
+      </button>
+      @if (editingId()) {
+        <button type="button" class="btn" (click)="resetForm()">取消編輯</button>
+      }
+    </div>
+  </form>
+
+  <div class="filter-bar">
+    <button type="button" [class.active]="filterSpecies() === 'all'" (click)="filterSpecies.set('all')">
+      全部 ({{ questions().length }})
+    </button>
+    <button type="button" [class.active]="filterSpecies() === 'cat'" (click)="filterSpecies.set('cat')">
+      貓咪
+    </button>
+    <button type="button" [class.active]="filterSpecies() === 'dog'" (click)="filterSpecies.set('dog')">
+      狗狗
+    </button>
+    <button type="button" [class.active]="filterSpecies() === 'general'" (click)="filterSpecies.set('general')">
+      通用
+    </button>
+  </div>
+
+  @if (loading()) {
+    <p>載入題庫中...</p>
+  } @else if (error()) {
+    <p class="msg-error">{{ error() }}</p>
+  } @else {
+    <div class="question-list">
+      @for (q of filteredQuestions(); track q.id) {
+        <article class="q-item">
+          <div class="q-meta">
+            <span class="badge">{{ formatSpecies(q.species) }}</span>
+            <span class="badge">{{ q.questionType === 'boolean' ? '是非題' : '選擇題' }}</span>
+            <span class="q-id">#{{ q.id }}</span>
+          </div>
+          <p class="q-prompt">{{ q.prompt }}</p>
+          <ul class="q-opts">
+            @for (opt of q.options; track opt.key) {
+              <li [class.is-correct]="opt.key === q.correctAnswer">
+                {{ formatOption(q.options, opt.key) }}
+                @if (opt.key === q.correctAnswer) {
+                  <span>（正確答案）</span>
+                }
+              </li>
+            }
+          </ul>
+          @if (q.explanation) {
+            <p class="q-exp">解析：{{ q.explanation }}</p>
+          }
+          <div class="q-actions">
+            <button type="button" class="btn" (click)="startEdit(q)">編輯</button>
+            <button type="button" class="btn btn-danger" (click)="deleteQuestion(q.id)">刪除</button>
+          </div>
+        </article>
+      }
+    </div>
+  }
+</section>

@@ -1,6 +1,7 @@
 const express = require('express');
 const cors = require('cors');
 const { registerAuthRoutes } = require('./auth');
+const { registerQuizRoutes } = require('./quiz');
 
 const ANIMAL_COLUMNS = `id, name, species, breed, age, gender, size, neutered,
   vaccine_status, photo_url, monthly_cost, status, description, created_at`;
@@ -90,6 +91,7 @@ function createApp(db) {
   });
 
   registerAuthRoutes(app, db);
+  registerQuizRoutes(app, db);
   return app;
 }
 
