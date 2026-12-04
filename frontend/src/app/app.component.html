@@ -1,13 +1,14 @@
+@let account = session();
 <div class="page">
   <header class="navbar">
     <div class="container navbar-inner">
-      <div class="brand">
+      <a class="brand" href="/" aria-label="毛孩找家首頁">
         <span class="brand-icon" aria-hidden="true">🐾</span>
         <div>
           <span class="brand-title">毛孩找家</span>
           <span class="brand-subtitle">動物領養平台</span>
         </div>
-      </div>
+      </a>
 
       <div
         class="status-pill"
@@ -17,10 +18,32 @@
         <span class="status-dot"></span>
         <span>{{ databaseStatus() }}</span>
       </div>
+
+      <nav class="account-nav" aria-label="會員入口">
+        @if (account === 'checking') {
+          <span role="status">確認登入狀態中…</span>
+        } @else if (account === 'error') {
+          <button class="account-action" type="button" (click)="loadSession()">重試登入狀態</button>
+        } @else if (account === 'guest') {
+          <a class="account-action" href="/login" [attr.aria-current]="page === '/login' ? 'page' : null">登入</a>
+          <a class="account-action account-primary" href="/register" [attr.aria-current]="page === '/register' ? 'page' : null">註冊</a>
+        } @else {
+          @if (account.role === 'admin') {
+            <a class="account-action" href="/admin" [attr.aria-current]="page === '/admin' ? 'page' : null">管理員頁面</a>
+          } @else {
+            <a class="account-action" href="/home-settings" [attr.aria-current]="page === '/home-settings' ? 'page' : null">居家環境設定</a>
+          }
+          <button class="account-action" type="button" (click)="signOut()" [disabled]="signingOut()">
+            {{ signingOut() ? '登出中…' : '登出' }}
+          </button>
+        }
+        @if (signOutError()) { <span class="field-error" role="alert">{{ signOutError() }}</span> }
+      </nav>
     </div>
   </header>
 
   <main class="container main-content">
+    @if (page === '/') {
     <section class="hero">
       <span class="hero-tag">以領養代替購買</span>
       <h1>為每一隻等待中的毛孩，找到溫暖的家</h1>
@@ -74,6 +97,48 @@
         </article>
       </div>
     </section>
+    } @else if (page === '/register' || page === '/login') {
+    <section class="member-section" aria-labelledby="member-heading">
+      <h1 id="member-heading">{{ page === '/register' ? '註冊' : '登入' }}</h1>
+      @if (account === 'guest') {
+      <form novalidate (submit)="submitAccount($event, emailInput, passwordInput)">
+        <label for="member-email">Email</label>
+        <input #emailInput id="member-email" type="email" autocomplete="email" required
+          [readOnly]="savingUser()" [attr.aria-invalid]="!!emailError()"
+          aria-describedby="member-email-error" (input)="emailError.set(''); userMessage.set('')" />
+        <p id="member-email-error" class="field-error" aria-live="polite">{{ emailError() }}</p>
+
+        <label for="member-password">密碼</label>
+        <input #passwordInput id="member-password" type="password" required
+          [attr.autocomplete]="page === '/register' ? 'new-password' : 'current-password'"
+          [readOnly]="savingUser()" [attr.aria-invalid]="!!passwordError()"
+          aria-describedby="member-password-error" (input)="passwordError.set(''); userMessage.set('')" />
+        <p id="member-password-error" class="field-error" aria-live="polite">{{ passwordError() }}</p>
+
+        <button type="submit" class="refresh-btn" [disabled]="savingUser()">
+          {{ savingUser() ? '處理中…' : page === '/register' ? '註冊' : '登入' }}
+        </button>
+        <p class="member-message" role="status">{{ userMessage() }}</p>
+      </form>
+      }
+    </section>
+    } @else if (page === '/home-settings') {
+      <h1>居家環境設定</h1>
+      @if (account === 'checking') { <p role="status">確認登入狀態中…</p> }
+      @else if (account === 'guest') { <p role="status">請先登入</p> }
+      @else if (account === 'error') { <p role="status">無法載入登入狀態</p> }
+      @else {
+        <p>{{ account.email }}</p>
+        <p>{{ account.role === 'member' ? '一般會員' : '管理員' }}</p>
+      }
+    } @else if (page === '/admin') {
+      <h1>管理員頁面</h1>
+      @if (adminMembers() !== null) {
+        <section aria-labelledby="admin-tools"><h2 id="admin-tools">會員管理</h2><p>一般會員數量：{{ adminMembers() }}</p></section>
+      } @else { <p role="status">{{ pageMessage() || '確認權限中…' }}</p> }
+    } @else {
+      <h1>找不到頁面</h1><a href="/">回首頁</a>
+    }
   </main>
 
   <footer class="footer">

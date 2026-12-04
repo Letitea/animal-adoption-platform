@@ -1,3 +1,70 @@
+.account-nav {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-inline-start: auto;
+}
+
+.account-action {
+  border: 0;
+  padding: 7px 12px;
+  background: none;
+  color: #654224;
+  font: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.account-primary {
+  border-radius: 8px;
+  background: #2c241e;
+  color: #fff;
+}
+
+.account-action:hover,
+.account-action[aria-current='page'] {
+  text-decoration: underline;
+}
+
+.member-section form {
+  max-width: 28rem;
+}
+
+.member-section label {
+  display: block;
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+
+.member-section input {
+  width: 100%;
+  border: 1px solid #9a8878;
+  border-radius: 8px;
+  padding: 10px 12px;
+  font: inherit;
+}
+
+.member-section input[aria-invalid='true'] {
+  border-color: #a62b2b;
+}
+
+.account-action:disabled,
+.member-section button:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
+.field-error {
+  color: #a62b2b;
+  margin: 4px 0 16px;
+}
+
+.member-message {
+  margin: 8px 0 0;
+}
+
 .page {
   min-height: 100vh;
   display: flex;
@@ -31,6 +98,7 @@
   display: flex;
   align-items: center;
   gap: 12px;
+  text-decoration: none;
 }
 
 .brand-icon {
@@ -240,4 +308,16 @@
   text-align: center;
   font-size: 0.85rem;
   color: #7a6b5d;
+}
+
+@media (max-width: 640px) {
+  .navbar-inner {
+    flex-wrap: wrap;
+    padding-block: 10px;
+    gap: 8px;
+  }
+
+  .navbar-inner .status-pill {
+    order: 1;
+  }
 }

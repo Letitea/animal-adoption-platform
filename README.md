@@ -139,5 +139,29 @@ animal-adoption-platform/
    → 請確認電腦上的 **Docker Desktop** 已經開啟並完成啟動（左下角顯示綠燈）。
 2. **出現 `port is already allocated`（Port 4200 / 3000 / 5432 已被佔用）**  
    → 表示電腦上已有其他程式佔用了該 Port。可先執行 `cp .env.example .env`（或 `Copy-Item .env.example .env`），修改 `.env` 裡的 `FRONTEND_PORT`、`BACKEND_PORT` 或 `POSTGRES_PORT` 後再重新 `docker compose up -d`。
-3. **修改了 `database/init.sql` 但資料庫內容沒更新**  
-   → PostgreSQL 的 `init.sql` 只會在**第一次建立資料庫 volume** 時執行。請先執行 `docker compose down -v` 清除舊的 volume，再重新 `docker compose up --build`。
+3. **既有資料庫需要升級會員與登入功能**
+   → 新的 volume 會自動執行 migration。已有 volume 時，在專案根目錄執行下列命令套用同一份 SQL，保留原有資料。
+
+   ```sh
+   docker compose exec -T db sh -c 'psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB"' < database/migrations/001_create_users.sql
+   docker compose exec -T db sh -c 'psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB"' < database/migrations/002_add_auth.sql
+   ```
+
+   PowerShell 用法如下。
+
+   ```powershell
+   Get-Content -Raw database/migrations/001_create_users.sql | docker compose exec -T db sh -c 'psql -v ON_ERROR_STOP=1 -U $POSTGRES_USER -d $POSTGRES_DB'
+   Get-Content -Raw database/migrations/002_add_auth.sql | docker compose exec -T db sh -c 'psql -v ON_ERROR_STOP=1 -U $POSTGRES_USER -d $POSTGRES_DB'
+   ```
+
+## 會員入口與管理員建置
+
+首頁提供 `/register` 和 `/login`。一般會員登入後會進入 `/home-settings`，管理員登入後會進入 `/admin`。
+
+由組內操作人員在可信任的終端預建管理員。以下 PowerShell 命令會隱藏密碼輸入，並透過標準輸入傳給容器。
+
+```powershell
+$adminPassword = Read-Host '管理員密碼' -AsSecureString
+[System.Net.NetworkCredential]::new('', $adminPassword).Password | docker compose exec -T backend node src/create-admin.js admin@example.com
+Remove-Variable adminPassword
+```
