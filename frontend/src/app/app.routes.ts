@@ -1,7 +1,6 @@
 import { Routes } from '@angular/router';
 import { AnimalListComponent } from './animal-list/animal-list.component';
 import { AnimalDetailComponent } from './animal-detail/animal-detail.component';
-import { ComingSoonComponent } from './coming-soon.component';
 import { AccountComponent } from './account.component';
 import { QuizComponent } from './quiz/quiz.component';
 import { AdminQuizComponent } from './admin-quiz/admin-quiz.component';
@@ -28,6 +27,6 @@ export const routes: Routes = [
   { path: 'admin/quiz', component: AdminQuizComponent, title: '衛教題庫設定 | 毛孩找家', canActivate: [adminGuard] },
   { path: 'admin/members', component: AdminMembersComponent, title: '會員列表 | 毛孩找家', canActivate: [adminGuard] },
   { path: 'admin/users', component: AdminUsersComponent, title: '管理員設定 | 毛孩找家', canActivate: [adminGuard] },
-  { path: 'animals/:id/apply', component: ComingSoonComponent },
+  { path: 'animals/:id/apply', component: AnimalDetailComponent, title: '申請領養 | 毛孩找家', data: { openApply: true } },
   { path: '**', redirectTo: '' },
 ];

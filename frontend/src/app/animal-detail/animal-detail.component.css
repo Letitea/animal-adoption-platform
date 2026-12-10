@@ -113,3 +113,87 @@
     font-size: 1.5rem;
   }
 }
+
+.apply-hint {
+  margin: 8px 0 0;
+  color: #7a6b5d;
+}
+
+.apply-notice {
+  margin: 12px 0 0;
+  font-weight: 700;
+  color: #2e7d32;
+}
+
+.apply-notice.error {
+  color: #a62b2b;
+}
+
+.action .btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.dialog-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgba(44, 36, 30, 0.45);
+}
+
+.dialog {
+  width: min(440px, 100%);
+  background: #fff;
+  border-radius: 16px;
+  padding: 24px;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.2);
+}
+
+.dialog h2 {
+  margin: 0 0 12px;
+  font-size: 1.3rem;
+}
+
+.snapshot {
+  display: grid;
+  gap: 6px;
+  margin: 12px 0;
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: #fbf6ef;
+}
+
+.snapshot div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.snapshot dt {
+  color: #7a6b5d;
+}
+
+.snapshot dd {
+  margin: 0;
+  font-weight: 600;
+}
+
+.dialog-note {
+  margin: 0;
+  font-size: 0.85rem;
+  color: #7a6b5d;
+}
+
+.dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.dialog-actions a.btn {
+  text-decoration: none;
+}

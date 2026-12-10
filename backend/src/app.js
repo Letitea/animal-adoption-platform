@@ -5,6 +5,7 @@ const { registerAuthRoutes } = require('./auth');
 const { registerHomeSettingsRoutes } = require('./home-settings');
 const { registerAdminRoutes } = require('./admin');
 const { registerQuizRoutes } = require('./quiz');
+const { registerApplicationRoutes } = require('./applications');
 
 const ANIMAL_COLUMNS = `id, name, species, breed, age, gender, size, neutered,
   vaccine_status, photo_url, monthly_cost, personality, status, description, created_at`;
@@ -97,6 +98,7 @@ function createApp(db, { uploadDir = process.env.UPLOAD_DIR || path.join(__dirna
   registerHomeSettingsRoutes(app, db, ANIMAL_COLUMNS);
   registerAdminRoutes(app, db, { uploadDir });
   registerQuizRoutes(app, db);
+  registerApplicationRoutes(app, db);
   return app;
 }
 

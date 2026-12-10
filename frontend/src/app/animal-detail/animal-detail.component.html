@@ -51,14 +51,66 @@
               <button type="button" class="btn btn-primary" (click)="goToLogin()">登入後申請</button>
             }
             @case ('quiz') {
-              <a class="quiz-link" routerLink="/quiz">先完成衛教測驗</a>
+              <button type="button" class="btn btn-primary" disabled aria-describedby="apply-hint">申請領養</button>
+              <p id="apply-hint" class="apply-hint">請先通過衛教測驗才能申請，<a class="quiz-link" routerLink="/quiz">前往衛教測驗</a></p>
             }
             @case ('apply') {
-              <button type="button" class="btn btn-primary" (click)="goToApply()">申請領養</button>
+              @switch (applyState().kind) {
+                @case ('ready') {
+                  @if (applyStatus()?.application) {
+                    <button type="button" class="btn btn-primary" disabled>已申請</button>
+                  } @else {
+                    <button type="button" class="btn btn-primary" (click)="openDialog()">申請領養</button>
+                  }
+                }
+                @case ('error') {
+                  <p class="apply-hint">暫時無法確認申請狀態。</p>
+                  <button type="button" class="btn" (click)="retry()">重試</button>
+                }
+                @default {
+                  <button type="button" class="btn btn-primary" disabled>確認中…</button>
+                }
+              }
             }
+          }
+          @if (notice(); as n) {
+            <p class="apply-notice" [class.error]="n.tone === 'error'" role="status">{{ n.text }}</p>
           }
         </div>
       </div>
     </article>
+
+    @if (dialogOpen() && applyStatus(); as status) {
+      <div class="dialog-backdrop" (click)="closeDialog()">
+        <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="apply-title" (click)="$event.stopPropagation()">
+          <h2 id="apply-title">申請領養 {{ name().value }}</h2>
+          @if (status.preview.homeSettings) {
+            <p>送出後會自動附上下列資料，不用再填寫：</p>
+            <dl class="snapshot">
+              <div><dt>衛教測驗成績</dt><dd>{{ previewScore() }}</dd></div>
+              @for (row of previewRows(); track row.label) {
+                <div><dt>{{ row.label }}</dt><dd>{{ row.value }}</dd></div>
+              }
+            </dl>
+            <p class="dialog-note">送出後無法取消或修改。</p>
+          } @else {
+            <p class="apply-notice error">請先填寫居家環境設定，申請才能附上你的居家條件。</p>
+          }
+          @if (dialogError()) {
+            <p class="apply-notice error" role="alert">{{ dialogError() }}</p>
+          }
+          <div class="dialog-actions">
+            <button type="button" class="btn" [disabled]="submitting()" (click)="closeDialog()">取消</button>
+            @if (status.preview.homeSettings) {
+              <button type="button" class="btn btn-primary" [disabled]="submitting()" (click)="submitApplication()">
+                {{ submitting() ? '送出中…' : '確認送出' }}
+              </button>
+            } @else {
+              <a class="btn btn-primary" routerLink="/home-settings">前往居家環境設定</a>
+            }
+          </div>
+        </div>
+      </div>
+    }
   }
 }
