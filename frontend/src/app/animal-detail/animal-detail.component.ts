@@ -5,7 +5,7 @@ import { Router, RouterLink } from '@angular/router';
 import { Observable, catchError, map, of, startWith, switchMap } from 'rxjs';
 import { Animal, DEFAULT_PHOTO } from '../animal.model';
 import { ViewerService } from '../viewer.service';
-import { isValidAnimalId, resolveAction, toDetailFields } from './animal-detail.logic';
+import { isValidAnimalId, resolveAction, resolveReturnList, toDetailFields } from './animal-detail.logic';
 
 type LoadState =
   | { kind: 'loading' }
@@ -26,6 +26,8 @@ export class AnimalDetailComponent {
 
   /** 路由參數 :id（withComponentInputBinding） */
   readonly id = input.required<string>();
+  readonly from = input<string>();
+  readonly returnList = computed(() => resolveReturnList(this.from()));
 
   private readonly reloadCount = signal(0);
   /** 載入失敗的照片網址；照片換成預設圖，其他資料照常顯示 */

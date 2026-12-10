@@ -1,4 +1,4 @@
-<a class="back-link" routerLink="/">← 回毛孩清單</a>
+<a class="back-link" [routerLink]="returnList().path">← {{ returnList().label }}</a>
 
 @switch (state().kind) {
   @case ('loading') {
@@ -7,7 +7,7 @@
   @case ('notFound') {
     <div class="state-box">
       <p>找不到這隻動物</p>
-      <a routerLink="/">回毛孩清單</a>
+      <a [routerLink]="returnList().path">{{ returnList().label }}</a>
     </div>
   }
   @case ('error') {

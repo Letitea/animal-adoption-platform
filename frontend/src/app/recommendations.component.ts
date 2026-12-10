@@ -34,7 +34,7 @@ interface Recommendations extends Pick<HomeSettings, 'housingType' | 'areaPing' 
         @if (result.data.length === 0) {
           <p class="state-box">目前沒有符合條件的動物</p>
         } @else {
-          <app-animal-grid [animals]="result.data" [criteria]="result" />
+          <app-animal-grid [animals]="result.data" [criteria]="result" [fromRecommendations]="true" />
         }
       </section>
     } @else if (status() === 'guest') {
