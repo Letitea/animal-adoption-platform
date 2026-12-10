@@ -74,3 +74,29 @@ export function applyErrorOutcome(status: number, code: string | undefined): App
   if (status === 401) return { kind: 'blocked', message: '登入已過期，請重新登入' };
   return { kind: 'retry', message: '送出失敗，請再試一次' };
 }
+
+/** GET /api/admin/applications 的一筆 */
+export interface AdminApplication extends ApplicationSnapshot {
+  id: string;
+  applicantId: string;
+  applicantEmail: string;
+  animalId: number;
+  animalName: string;
+  animalStatus: 'available' | 'adopted' | 'removed';
+  submittedAt: string;
+}
+
+/** 動物目前的狀態標籤；待領養不標 */
+export function animalStatusTag(status: string): string | null {
+  if (status === 'adopted') return '已被領養';
+  if (status === 'removed') return '已下架';
+  return null;
+}
+
+/** ISO 時間 → 本地時間「2026/12/10 13:43」 */
+export function formatSubmittedAt(iso: string): string {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return '—';
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}/${pad(d.getMonth() + 1)}/${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}

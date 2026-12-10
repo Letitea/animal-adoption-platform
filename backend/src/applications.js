@@ -95,6 +95,42 @@ function registerApplicationRoutes(app, db) {
     }
     return res.status(500).json({ code: 'apply_failed', message: '送出失敗，請再試一次' });
   }));
+
+  // Story 12：管理員查看所有申請（新到舊），可依動物篩選；M1 只能看，不能核准或婉拒
+  app.get('/api/admin/applications', authRoute(async (req, res) => {
+    res.set('Cache-Control', 'no-store');
+    const user = await currentUser(req, db);
+    if (!user) return res.status(401).json({ code: 'unauthenticated' });
+    if (user.role !== 'admin') return res.status(403).json({ code: 'forbidden', message: '沒有權限' });
+
+    const rawAnimalId = req.query.animalId;
+    if (rawAnimalId !== undefined && (typeof rawAnimalId !== 'string' || !ANIMAL_ID_PATTERN.test(rawAnimalId))) {
+      return res.status(400).json({ code: 'invalid_animal_id' });
+    }
+    const animalId = rawAnimalId === undefined ? null : Number(rawAnimalId);
+
+    const [{ rows: data }, { rows: animals }] = await Promise.all([
+      db.query(
+        `SELECT ap.id, ap.user_id AS "applicantId", u.email AS "applicantEmail",
+           ap.animal_id AS "animalId", an.name AS "animalName", an.status AS "animalStatus",
+           ap.quiz_score AS "quizScore", ap.quiz_total AS "quizTotal",
+           ap.home_settings AS "homeSettings", ap.submitted_at AS "submittedAt"
+         FROM adoption_applications ap
+         JOIN users u ON u.id = ap.user_id
+         JOIN animals an ON an.id = ap.animal_id
+         WHERE $1::int IS NULL OR ap.animal_id = $1
+         ORDER BY ap.submitted_at DESC, ap.id DESC`,
+        [animalId]
+      ),
+      // 篩選選單：有被申請過的動物
+      db.query(
+        `SELECT an.id, an.name, an.status, count(*)::int AS "applicationCount"
+         FROM adoption_applications ap JOIN animals an ON an.id = ap.animal_id
+         GROUP BY an.id ORDER BY an.name, an.id`
+      ),
+    ]);
+    return res.json({ count: data.length, data, animals });
+  }));
 }
 
 module.exports = { registerApplicationRoutes };

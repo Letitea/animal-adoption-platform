@@ -1,0 +1,64 @@
+<h1>申請列表</h1>
+
+@switch (state()) {
+  @case ('loading') {
+    <div class="state-box" role="status">載入中…</div>
+  }
+  @case ('forbidden') {
+    <div class="state-box state-error" role="alert">沒有權限</div>
+  }
+  @case ('error') {
+    <div class="state-box state-error" role="alert">
+      <p>讀取失敗，請重新整理</p>
+      <button type="button" class="btn" (click)="load()">重新整理</button>
+    </div>
+  }
+  @case ('loaded') {
+    <a class="back-link" routerLink="/admin">← 回管理員頁面</a>
+
+    @if (animals().length === 0) {
+      <div class="state-box" role="status">目前沒有申請</div>
+    } @else {
+      <div class="toolbar">
+        <label for="animal-filter">依動物篩選</label>
+        <select id="animal-filter" [value]="animalFilter()" (change)="filterBy($any($event.target).value)">
+          <option value="">全部動物</option>
+          @for (animal of animals(); track animal.id) {
+            <option [value]="animal.id">{{ animal.name }}（{{ animal.applicationCount }} 筆）</option>
+          }
+        </select>
+        <p class="admin-message">共 {{ applications().length }} 筆，依送出時間由新到舊排列。成績與居家條件為送出當下的資料。</p>
+      </div>
+
+      <table class="admin-table">
+        <thead>
+          <tr>
+            <th>申請人 Email</th>
+            <th>動物</th>
+            <th>送出時間</th>
+            <th>測驗成績</th>
+            <th>居家條件</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (app of applications(); track app.id) {
+            <tr>
+              <td>
+                <a [routerLink]="['/admin']" [queryParams]="{ memberEmail: app.applicantEmail }">{{ app.applicantEmail }}</a>
+              </td>
+              <td class="nowrap">
+                {{ app.animalName }}
+                @if (statusTag(app.animalStatus); as tag) {
+                  <span class="status-tag" [attr.data-status]="app.animalStatus">{{ tag }}</span>
+                }
+              </td>
+              <td class="nowrap">{{ timeLabel(app.submittedAt) }}</td>
+              <td>{{ scoreLabel(app.quizScore, app.quizTotal) }}</td>
+              <td>{{ homeLabel(app.homeSettings) }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    }
+  }
+}

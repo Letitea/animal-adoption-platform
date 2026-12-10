@@ -82,3 +82,42 @@ test('reports the existing application and the snapshot preview', async () => {
   assert.deepEqual(none.body.preview, { quizPassed: false, quizScore: null, quizTotal: null, homeSettings: null });
   await fixture({ user: null }).api.get('/api/animals/3/application').expect(401);
 });
+
+function adminFixture(role = 'admin') {
+  const calls = [];
+  const rows = [{ id: '2', applicantEmail: 'aming@example.com', animalId: 1, animalName: '豆豆', animalStatus: 'adopted' }];
+  const app = createApp({ query: async (sql, params) => {
+    calls.push({ sql, params });
+    if (sql.includes('JOIN users ON')) return { rows: role ? [{ id: '1', role }] : [] };
+    if (sql.includes('GROUP BY an.id')) return { rows: [{ id: 1, name: '豆豆', status: 'adopted', applicationCount: 1 }] };
+    if (sql.includes('FROM adoption_applications ap')) return { rows };
+    throw new Error('Unexpected SQL: ' + sql);
+  } });
+  return { api: request(app), calls };
+}
+
+test('only admins can list applications', async () => {
+  await adminFixture(null).api.get('/api/admin/applications').expect(401);
+  const res = await adminFixture('member').api.get('/api/admin/applications').set('Cookie', cookie).expect(403);
+  assert.equal(res.body.message, '沒有權限');
+});
+
+test('lists applications newest first with the current animal status', async () => {
+  const { api, calls } = adminFixture();
+  const res = await api.get('/api/admin/applications').set('Cookie', cookie).expect(200);
+  assert.equal(res.body.count, 1);
+  assert.equal(res.body.data[0].animalStatus, 'adopted');
+  assert.deepEqual(res.body.animals, [{ id: 1, name: '豆豆', status: 'adopted', applicationCount: 1 }]);
+  const list = calls.find((c) => c.sql.includes('ORDER BY ap.submitted_at DESC'));
+  assert.deepEqual(list.params, [null]);
+  assert.equal(res.headers['cache-control'], 'no-store');
+});
+
+test('filters by animal and rejects malformed animal ids', async () => {
+  const { api, calls } = adminFixture();
+  await api.get('/api/admin/applications?animalId=1').set('Cookie', cookie).expect(200);
+  assert.deepEqual(calls.find((c) => c.sql.includes('ORDER BY ap.submitted_at DESC')).params, [1]);
+  for (const bad of ['abc', '0', '-1', '1.5']) {
+    await adminFixture().api.get(`/api/admin/applications?animalId=${bad}`).set('Cookie', cookie).expect(400);
+  }
+});

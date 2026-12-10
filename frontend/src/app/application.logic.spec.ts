@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { applyErrorOutcome, formatQuizScore, homeSettingsRows, summarizeHomeSettings } from './application.logic.ts';
+import {
+  animalStatusTag, applyErrorOutcome, formatQuizScore, formatSubmittedAt, homeSettingsRows, summarizeHomeSettings,
+} from './application.logic.ts';
 
 const settings = {
   housingType: 'apartment' as const, areaPing: 25, hasBalconyOrYard: true, monthlyBudget: 3000, hasActivitySpace: null,
@@ -32,4 +34,15 @@ test('maps apply failures to what the page shows', () => {
   // X2：網路斷線（status 0）或伺服器錯誤都請使用者再試一次
   assert.deepEqual(applyErrorOutcome(0, undefined), { kind: 'retry', message: '送出失敗，請再試一次' });
   assert.deepEqual(applyErrorOutcome(500, undefined), { kind: 'retry', message: '送出失敗，請再試一次' });
+});
+
+test('labels the current animal status next to its name', () => {
+  assert.equal(animalStatusTag('adopted'), '已被領養');
+  assert.equal(animalStatusTag('removed'), '已下架');
+  assert.equal(animalStatusTag('available'), null);
+});
+
+test('formats the submitted time in local time', () => {
+  assert.equal(formatSubmittedAt(new Date(2026, 11, 10, 9, 5).toISOString()), '2026/12/10 09:05');
+  assert.equal(formatSubmittedAt('nope'), '—');
 });
