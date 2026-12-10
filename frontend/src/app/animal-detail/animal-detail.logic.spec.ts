@@ -8,8 +8,16 @@ import {
   formatNeutered,
   isValidAnimalId,
   resolveAction,
+  resolveReturnList,
   toDetailFields,
 } from './animal-detail.logic.ts';
+
+test('returns to recommendations only when the detail URL came from that list', () => {
+  assert.deepEqual(resolveReturnList('recommendations'), { path: '/recommendations', label: '回推薦清單' });
+  for (const source of [undefined, '', '/admin']) {
+    assert.deepEqual(resolveReturnList(source), { path: '/', label: '回毛孩清單' });
+  }
+});
 
 const doudou: Animal = {
   id: 1,

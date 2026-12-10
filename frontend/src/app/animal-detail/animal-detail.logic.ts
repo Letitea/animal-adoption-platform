@@ -3,6 +3,12 @@ import type { Animal, AnimalStatus, Viewer } from '../animal.model';
 
 export const NOT_PROVIDED = '收容所尚未提供';
 
+export function resolveReturnList(from: string | undefined) {
+  return from === 'recommendations'
+    ? { path: '/recommendations', label: '回推薦清單' }
+    : { path: '/', label: '回毛孩清單' };
+}
+
 export interface DetailField {
   key: 'photo' | 'name' | 'species' | 'gender' | 'age' | 'size' | 'neutered'
     | 'vaccine' | 'personality' | 'description' | 'monthlyCost';

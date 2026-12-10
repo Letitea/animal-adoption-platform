@@ -11,7 +11,8 @@ import { displayValue } from './animal-detail/animal-detail.logic';
   template: `
     <div class="animals-grid">
       @for (animal of animals(); track animal.id) {
-        <a class="animal-card" [routerLink]="['/animals', animal.id]">
+        <a class="animal-card" [routerLink]="['/animals', animal.id]"
+          [queryParams]="fromRecommendations() ? { from: 'recommendations' } : null">
           <img class="card-photo" [src]="animal.photo_url?.trim() || defaultPhoto"
             [alt]="animal.name + ' 的照片'" loading="lazy" (error)="useDefaultPhoto($event)" />
           <div class="card-body">
@@ -39,6 +40,7 @@ import { displayValue } from './animal-detail/animal-detail.logic';
 })
 export class AnimalGridComponent {
   readonly animals = input.required<readonly Animal[]>();
+  readonly fromRecommendations = input(false);
   readonly criteria = input<{ monthlyBudget: number; areaPing: number }>();
   readonly defaultPhoto = DEFAULT_PHOTO;
   readonly displayValue = displayValue;
